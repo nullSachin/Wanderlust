@@ -24,7 +24,7 @@
         <label for="username">Username or email</label>
       </div>
 
-      <div class="auth-field">
+            <div class="auth-field">
         <input type="password" id="password" name="password" class="auth-input auth-input-password" placeholder=" " autocomplete="current-password" required>
         <label for="password">Password</label>
         <button type="button" class="auth-eye" data-target="password" aria-label="Show password">
@@ -32,19 +32,26 @@
         </button>
       </div>
 
+      <div class="auth-forgot">
+        <a href="/forgot-password">Forgot password?</a>
+      </div>
+
       <button type="submit" class="auth-submit">Log in</button>
     </form>
 
     <p class="auth-footer-text">Don't have an account? <a href="/signup">Sign up</a></p>
-    <p class="auth-footer-text" style="margin-top:6px">Did not get the verification email? <a href="/resend-verification">Resend it</a></p>
+
+    <% if (locals.needsVerification) { %>
+      <p class="auth-footer-text" style="margin-top:6px">Did not get the verification email? <a href="/resend-verification">Resend it</a></p>
+    <% } %>
   </div>
 </div>
 
 <script>
-  document.querySelectorAll(".auth-eye").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var input = document.getElementById(btn.dataset.target);
-      var show = input.type === "password";
+  document.querySelectorAll(".auth-eye").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === "password";
       input.type = show ? "text" : "password";
       btn.querySelector("i").className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
       btn.setAttribute("aria-label", show ? "Hide password" : "Show password");

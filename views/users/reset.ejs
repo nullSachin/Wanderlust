@@ -1,0 +1,73 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <i class="fa-solid fa-lock" style="font-size:1.8rem;color:#fe424d;"></i>
+      <h2 class="auth-title">Choose a new password</h2>
+      <p class="auth-subtitle">Pick a strong password you have not used before.</p>
+    </div>
+
+    <form action="/reset-password/<%= token %>" method="POST" novalidate>
+      <div class="auth-field">
+        <input type="password" id="password" name="password" class="auth-input auth-input-password" placeholder=" " autocomplete="new-password" required>
+        <label for="password">New password</label>
+        <button type="button" class="auth-eye" data-target="password" aria-label="Show password">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+
+      <ul class="pw-rules" id="pw-rules" hidden>
+        <li data-rule="length">8 to 64 characters</li>
+        <li data-rule="lower">A lowercase letter (a-z)</li>
+        <li data-rule="upper">An uppercase letter (A-Z)</li>
+        <li data-rule="number">A number (0-9)</li>
+        <li data-rule="special">A special character (! @ # $ %)</li>
+      </ul>
+
+      <div class="auth-field">
+        <input type="password" id="confirmPassword" name="confirmPassword" class="auth-input auth-input-password" placeholder=" " autocomplete="new-password" required>
+        <label for="confirmPassword">Confirm new password</label>
+        <button type="button" class="auth-eye" data-target="confirmPassword" aria-label="Show password">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="auth-submit">Update password</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll(".auth-eye").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.querySelector("i").className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  });
+
+  // Checklist: hidden at first, shown only while the password is not strong enough
+  const pwInput = document.getElementById("password");
+  const rulesBox = document.getElementById("pw-rules");
+  const ruleItems = rulesBox.querySelectorAll("li");
+  const checks = {
+    length: (p) => p.length >= 8 && p.length <= 64,
+    lower: (p) => /[a-z]/.test(p),
+    upper: (p) => /[A-Z]/.test(p),
+    number: (p) => /\d/.test(p),
+    special: (p) => /[^A-Za-z0-9]/.test(p),
+  };
+
+  pwInput.addEventListener("input", () => {
+    let allMet = true;
+    ruleItems.forEach((li) => {
+      const ok = checks[li.dataset.rule](pwInput.value);
+      li.classList.toggle("met", ok);
+      if (!ok) allMet = false;
+    });
+    rulesBox.hidden = pwInput.value === "" || allMet;
+  });
+</script>

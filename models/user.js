@@ -17,6 +17,9 @@ const userSchema = new Schema({
     verificationTokenHash: String,
     verificationExpires: Date,
     verificationSentAt: Date,
+    resetTokenHash: String,
+    resetExpires: Date,
+    resetSentAt: Date,
     favourites: [
         {
             type: Schema.Types.ObjectId,

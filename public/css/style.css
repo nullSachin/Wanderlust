@@ -772,6 +772,9 @@ body {
     display: grid;
     gap: 4px;
 }
+.pw-rules[hidden] {
+    display: none;
+}
 .pw-rules li::before {
     content: "○";
     display: inline-block;
@@ -789,4 +792,18 @@ body {
     text-align: center;
     line-height: 1.6;
     margin: 0 0 16px;
+}
+
+.auth-forgot {
+    text-align: right;
+    margin: -4px 0 10px;
+}
+.auth-forgot a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #d9333f;
+    text-decoration: none;
+}
+.auth-forgot a:hover {
+    text-decoration: underline;
 }

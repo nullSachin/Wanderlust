@@ -33,4 +33,14 @@ router
         .get(userController.renderResendForm)
         .post(wrapAsync(userController.resendVerification));
 
+router
+    .route("/forgot-password")
+        .get(userController.renderForgotForm)
+        .post(wrapAsync(userController.forgotPassword));
+
+router
+    .route("/reset-password/:token")
+        .get(wrapAsync(userController.renderResetForm))
+        .post(wrapAsync(userController.resetPassword));
+
 module.exports = router;

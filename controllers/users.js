@@ -2,6 +2,7 @@ const User = require("../models/user");
 const { signupSchema } = require("../schema.js");
 const { passwordProblems } = require("../utils/passwordRules.js");
 const { sendVerificationEmail, hashToken } = require("../utils/verification.js");
+const { sendResetEmail } = require("../utils/passwordReset.js");
 
 module.exports.renderSignupForm = (req, res) => {
     res.render("users/signup.ejs");
@@ -81,7 +82,6 @@ module.exports.resendVerification = async (req, res) => {
     const email = (req.body.email || "").trim().toLowerCase();
     const user = email ? await User.findOne({ email }) : null;
 
-    // Only send if the account exists, is unverified, and 60 seconds have passed
     if (user && !user.isVerified) {
         const waited = Date.now() - (user.verificationSentAt || 0);
         if (waited > 60 * 1000) {
@@ -93,10 +93,85 @@ module.exports.resendVerification = async (req, res) => {
         }
     }
 
-    // Same message every time, so nobody can use this form to find out which emails are registered
     req.flash("success", "If that email belongs to an unverified account, we have sent a new link. Check your inbox and spam folder.");
     res.redirect("/verify-notice");
 };
+
+// ===== Forgot / reset password =====
+
+const findUserByResetToken = (token) =>
+    User.findOne({
+        resetTokenHash: hashToken(token),
+        resetExpires: { $gt: Date.now() },
+    });
+
+module.exports.renderForgotForm = (req, res) => {
+    res.render("users/forgot.ejs");
+};
+
+module.exports.forgotPassword = async (req, res) => {
+    const email = (req.body.email || "").trim().toLowerCase();
+    const user = email ? await User.findOne({ email }) : null;
+
+    // Only send if the account exists and 60 seconds have passed since the last link
+    if (user) {
+        const waited = Date.now() - (user.resetSentAt || 0);
+        if (waited > 60 * 1000) {
+            try {
+                await sendResetEmail(user);
+            } catch (e) {
+                console.error("Reset email failed:", e.message);
+            }
+        }
+    }
+
+    // Same message every time, so nobody can find out which emails have accounts
+    req.flash("success", "If an account exists for that email, we have sent a password reset link. Check your inbox and spam folder.");
+    res.redirect("/login");
+};
+
+module.exports.renderResetForm = async (req, res) => {
+    const user = await findUserByResetToken(req.params.token);
+    if (!user) {
+        req.flash("error", "This reset link is invalid or has expired. Please request a new one.");
+        return res.redirect("/forgot-password");
+    }
+    res.render("users/reset.ejs", { token: req.params.token });
+};
+
+module.exports.resetPassword = async (req, res) => {
+    const { token } = req.params;
+    const user = await findUserByResetToken(token);
+    if (!user) {
+        req.flash("error", "This reset link is invalid or has expired. Please request a new one.");
+        return res.redirect("/forgot-password");
+    }
+
+    const { password, confirmPassword } = req.body;
+
+    if (password !== confirmPassword) {
+        req.flash("error", "The two passwords do not match.");
+        return res.redirect(`/reset-password/${token}`);
+    }
+
+    const problems = passwordProblems(password || "");
+    if (problems.length) {
+        req.flash("error", "Password must include: " + problems.join(", ") + ".");
+        return res.redirect(`/reset-password/${token}`);
+    }
+
+    await user.setPassword(password);
+    user.resetTokenHash = undefined;
+    user.resetExpires = undefined;
+    user.resetSentAt = undefined;
+    user.isVerified = true; // they proved they own this inbox
+    await user.save();
+
+    req.flash("success", "Password updated! You can now log in with your new password.");
+    res.redirect("/login");
+};
+
+// ===== Login / logout =====
 
 module.exports.renderLoginForm = (req, res) => {
     res.render("users/login.ejs");
