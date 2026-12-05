@@ -123,6 +123,13 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 
+["/mylistings", "/profile", "/favourites"].forEach((path) => {
+    app.get(path, (req, res) => {
+        req.flash("error", "This page is coming soon");
+        res.redirect(req.get("Referer") || "/listings");
+    });
+});
+
 app.use((req, res, next) => {
     next(new ExpressError(404, "Page Not Found!"));
 });

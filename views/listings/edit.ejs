@@ -1,64 +1,84 @@
 <% layout("/layouts/boilerplate") %>
 
+<div class="form-wrapper">
+  <div class="form-card">
 
-<div class="row mt-3">
-
-  <div class="col-8 offset-2">
-
-    <h3>Edit your Listing</h3>
-
-    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-
-      <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required />
-        <div class="valid-feedback">Title looks good!</div>
-      </div>
-
-      <div class="mb-3">
-        <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" type="text" class="form-control" required><%= listing.description %> </textarea>
-        <div class="invalid-feedback">Please enter a short description</div>
-      </div>
-
-      <div class="mb-3">
-        Original Listing Image <br>
-        <img src="<%= originalImageUrl %>">
-      </div>
-
-      <div class="mb-3">
-        <label for="image" class="form-label">Upload New Image</label>
-        <input name="listing[image][url]" type="file" class="form-control"/>
-      </div>
-
-    <div class="row">
-
-      <div class="mb-3 col-md-4">
-        <label for="price" class="form-label">Price</label>
-        <input name="listing[price]" value="<%= listing.price %>" type="number" class="form-control" required/>
-        <div class="invalid-feedback">Price should be valid</div>
-      </div>
-
-      <div class="mb-3 col-md-8">
-        <label for="country" class="form-label">Country</label>
-        <input name="listing[country]" value="<%= listing.country %>" type="text" class="form-control" required />
-        <div class="invalid-feedback">Country name should be valid</div>
-      </div>
-
+    <div class="auth-header">
+      <i class="fa-regular fa-compass"></i>
+      <h1 class="auth-title">Edit your listing</h1>
+      <p class="auth-subtitle">Update the details of your place.</p>
     </div>
 
-      <div class="mb-3">
-        <label for="location" class="form-label">Location</label>
-        <input name="listing[location]" value="<%= listing.location %>" type="text" class="form-control" required/>
-        <div class="invalid-feedback">Location should be valid</div>
+    <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
+
+      <section class="form-section">
+        <h2 class="form-section-title">Describe your place</h2>
+        <p class="form-section-hint">A clear title and description help travelers decide.</p>
+
+        <div class="auth-field">
+          <input type="text" id="title" name="listing[title]" class="auth-input" placeholder=" " value="<%= listing.title %>" required>
+          <label for="title">Title</label>
+          <div class="invalid-feedback">Please enter a title.</div>
+        </div>
+
+        <div class="auth-field">
+          <textarea id="description" name="listing[description]" class="auth-input auth-textarea" placeholder=" " required><%= listing.description %></textarea>
+          <label for="description">Description</label>
+          <div class="invalid-feedback">Please add a short description.</div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section-title">Photo</h2>
+        <p class="form-section-hint">This is your current photo. Choose a new one only if you want to replace it.</p>
+
+        <label class="upload-box" for="image">
+          <input type="file" id="image" name="listing[image][url]" accept="image/*">
+          <img id="preview" class="upload-preview" src="<%= listing.image.url %>" alt="Current listing photo">
+          <span class="upload-badge"><i class="fa-solid fa-camera"></i> Change photo</span>
+        </label>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section-title">Location and price</h2>
+        <p class="form-section-hint">Where is it, and what does one night cost?</p>
+
+        <div class="form-row">
+          <div class="auth-field">
+            <input type="text" id="location" name="listing[location]" class="auth-input" placeholder=" " value="<%= listing.location %>" required>
+            <label for="location">Location</label>
+            <div class="invalid-feedback">Please enter a location.</div>
+          </div>
+          <div class="auth-field">
+            <input type="text" id="country" name="listing[country]" class="auth-input" placeholder=" " value="<%= listing.country %>" required>
+            <label for="country">Country</label>
+            <div class="invalid-feedback">Please enter a country.</div>
+          </div>
+          <div class="auth-field">
+            <input type="number" id="price" name="listing[price]" class="auth-input" placeholder=" " min="0" value="<%= listing.price %>" required>
+            <label for="price">Price</label>
+            <div class="invalid-feedback">Please enter a price.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a href="/listings/<%= listing._id %>" class="btn-cancel">Cancel</a>
+        <button type="submit" class="auth-submit">Save changes</button>
       </div>
-
-      <button class="btn btn-dark edit-btn mt-3">Edit</button>
-
-      <br><br>
-
     </form>
-
   </div>
-
 </div>
+
+<script>
+  // Show a preview of the new photo, if one is chosen
+  const fileInput = document.getElementById("image");
+  const preview = document.getElementById("preview");
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (file) {
+      preview.src = URL.createObjectURL(file);
+    }
+  });
+</script>

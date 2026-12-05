@@ -1,55 +1,95 @@
 <% layout("/layouts/boilerplate") %>
-    
-    <div class="row mt-3">
-    <div class="col-8 offset-2">
-        
-    <h3>Create a New Listing</h3>
-    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
 
-        <div class="mb-3">
-            <label for="title" class="form-label">Title</label>
-            <input name="listing[title]" placeholder="enter title" type="text" class="form-control" required>
-            <div class="valid-feedback">Title looks good!</div>
+<div class="form-wrapper">
+  <div class="form-card">
+
+    <div class="auth-header">
+      <i class="fa-regular fa-compass"></i>
+      <h1 class="auth-title">Create a new listing</h1>
+      <p class="auth-subtitle">Share your place with travelers around the world.</p>
+    </div>
+
+    <form action="/listings" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
+
+      <section class="form-section">
+        <h2 class="form-section-title">Describe your place</h2>
+        <p class="form-section-hint">A clear title and description help travelers decide.</p>
+
+        <div class="auth-field">
+          <input type="text" id="title" name="listing[title]" class="auth-input" placeholder=" " required>
+          <label for="title">Title</label>
+          <div class="invalid-feedback">Please enter a title.</div>
         </div>
 
-        <div class="mb-3">
-            <label for="description" class="form-label">Description</label>
-            <textarea name="listing[description]" class="form-control" required></textarea>
-            <div class="invalid-feedback">Please enter a short description</div>
+        <div class="auth-field">
+          <textarea id="description" name="listing[description]" class="auth-input auth-textarea" placeholder=" " required></textarea>
+          <label for="description">Description</label>
+          <div class="invalid-feedback">Please add a short description.</div>
         </div>
+      </section>
 
-        <div class="mb-3">
-            <label for="image" class="form-label">Upload Listing Image</label>
-            <input name="listing[image][url]" type="file" class="form-control" required>
+      <section class="form-section">
+        <h2 class="form-section-title">Photo</h2>
+        <p class="form-section-hint">Choose a bright, well-lit photo of the place.</p>
+
+        <label class="upload-box" for="image">
+          <input type="file" id="image" name="listing[image][url]" accept="image/*" required>
+          <img id="preview" class="upload-preview" alt="Selected photo preview" hidden>
+          <span class="upload-empty" id="upload-empty">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span class="upload-title">Click to upload a photo</span>
+            <span class="upload-hint">JPG or PNG</span>
+          </span>
+        </label>
+        <div class="invalid-feedback">Please choose a photo.</div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section-title">Location and price</h2>
+        <p class="form-section-hint">Where is it, and what does one night cost?</p>
+
+        <div class="form-row">
+          <div class="auth-field">
+            <input type="text" id="location" name="listing[location]" class="auth-input" placeholder=" " required>
+            <label for="location">Location</label>
+            <div class="invalid-feedback">Please enter a location.</div>
+          </div>
+          <div class="auth-field">
+            <input type="text" id="country" name="listing[country]" class="auth-input" placeholder=" " required>
+            <label for="country">Country</label>
+            <div class="invalid-feedback">Please enter a country.</div>
+          </div>
+          <div class="auth-field">
+            <input type="number" id="price" name="listing[price]" class="auth-input" placeholder=" " min="0" required>
+            <label for="price">Price</label>
+            <div class="invalid-feedback">Please enter a price.</div>
+          </div>
         </div>
+      </section>
 
-        <div class="row">
-
-             <div class="mb-3 col-md-4">
-                <label for="price" class="form-label">Price</label>
-                <input name="listing[price]" placeholder="1200" class="form-control" required>
-                <div class="invalid-feedback">Price should be valid</div>
-            </div>
-
-            <div class="mb-3 col-md-8">
-                <label for="country" class="form-label">Country</label>
-                <input name="listing[country]" placeholder="India" type="text" class="form-control" required>
-                <div class="invalid-feedback">Country name should be valid</div>
-            </div>
-
-        </div>
-
-
-        <div class="mb-3">
-                <label for="location" class="form-label">Location</label>
-                <input name="listing[location]" placeholder="Jaipur, Rajasthan" type="text" class="form-control" required>
-                <div class="invalid-feedback">Location should be valid</div>
-        </div>
-
-
-        <button class="btn btn-dark add-btn mt-3">Add</button>
-        <br><br>
-    </form>  
-    </div>  
-
+      <div class="form-actions">
+        <a href="/listings" class="btn-cancel">Cancel</a>
+        <button type="submit" class="auth-submit">Add listing</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<script>
+  // Show a preview of the chosen photo inside the upload box
+  const fileInput = document.getElementById("image");
+  const preview = document.getElementById("preview");
+  const emptyState = document.getElementById("upload-empty");
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) {
+      preview.hidden = true;
+      emptyState.hidden = false;
+      return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+    emptyState.hidden = true;
+  });
+</script>

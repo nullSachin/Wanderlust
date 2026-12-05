@@ -1,14 +1,61 @@
-<% if(success && success.length) {  %>
-<div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert">
-  <%= success %>
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-<% } %>
+<%
+  const successMsgs = [].concat(typeof success !== "undefined" && success ? success : []);
+  const errorMsgs = [].concat(typeof error !== "undefined" && error ? error : []);
+%>
 
+<% if (successMsgs.length || errorMsgs.length) { %>
+  <div class="toast-stack">
 
-<% if(error && error.length) {  %>
-<div class="alert alert-danger alert-dismissible fade show col-6 offset-3" role="alert">
-  <%= error %>
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
+    <% successMsgs.forEach(function (msg) { %>
+      <div class="wl-toast wl-toast-success" role="status" style="--toast-time:4s">
+        <svg class="wl-toast-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/>
+        </svg>
+        <div class="wl-toast-text"><%= msg %></div>
+        <button type="button" class="wl-toast-close" aria-label="Dismiss">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <span class="wl-toast-bar"></span>
+      </div>
+    <% }) %>
+
+    <% errorMsgs.forEach(function (msg) { %>
+      <div class="wl-toast wl-toast-error" role="alert" style="--toast-time:6s">
+        <svg class="wl-toast-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M12 7.5v5.5M12 16.3v.01"/>
+        </svg>
+        <div class="wl-toast-text"><%= msg %></div>
+        <button type="button" class="wl-toast-close" aria-label="Dismiss">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <span class="wl-toast-bar"></span>
+      </div>
+    <% }) %>
+
+  </div>
+
+  <script>
+    (function () {
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function dismiss(toast) {
+        if (toast.classList.contains("leaving")) return;
+        if (reduceMotion) { toast.remove(); return; }
+        toast.classList.add("leaving");
+        toast.addEventListener("animationend", function (e) {
+          if (e.animationName === "toast-out") toast.remove();
+        });
+      }
+
+      document.querySelectorAll(".wl-toast").forEach(function (toast) {
+        toast.querySelector(".wl-toast-close").addEventListener("click", function () {
+          dismiss(toast);
+        });
+        // The timer bar finishes = time to disappear. Hovering pauses it.
+        toast.querySelector(".wl-toast-bar").addEventListener("animationend", function () {
+          dismiss(toast);
+        });
+      });
+    })();
+  </script>
 <% } %>
