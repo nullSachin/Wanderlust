@@ -12,7 +12,7 @@
     <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
 
       <section class="form-section">
-        <h2 class="form-section-title">Describe your place</h2>
+        <h2 class="form-section-title">The basics</h2>
         <p class="form-section-hint">A clear title and description help travelers decide.</p>
 
         <div class="auth-field">
@@ -29,14 +29,35 @@
       </section>
 
       <section class="form-section">
-        <h2 class="form-section-title">Photo</h2>
-        <p class="form-section-hint">This is your current photo. Choose a new one only if you want to replace it.</p>
+        <h2 class="form-section-title">Photos</h2>
+        <p class="form-section-hint">A listing can have 1 to 5 photos. The first one is the cover photo.</p>
 
-        <label class="upload-box" for="image">
-          <input type="file" id="image" name="listing[image][url]" accept="image/*">
-          <img id="preview" class="upload-preview" src="<%= listing.image.url %>" alt="Current listing photo">
-          <span class="upload-badge"><i class="fa-solid fa-camera"></i> Change photo</span>
+        <div class="photo-grid" id="current-photos">
+          <% listing.photos.forEach(function (p, i) { %>
+            <div class="photo-tile">
+              <img src="<%= p.url.replace('/upload', '/upload/w_300') %>" alt="Current photo <%= i + 1 %>">
+              <% if (i === 0) { %><span class="photo-badge">Cover</span><% } %>
+              <% if (p.filename) { %>
+                <label class="photo-remove">
+                  <input type="checkbox" class="remove-box" name="listing[deleteImages][]" value="<%= p.filename %>">
+                  Remove
+                </label>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+
+        <label class="upload-box upload-box-sm" for="images">
+          <input type="file" id="images" name="images" accept="image/*" multiple>
+          <span class="upload-empty">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span class="upload-title">Add more photos</span>
+            <span class="upload-hint">JPG, PNG, WebP, AVIF or GIF, 5 MB each</span>
+          </span>
         </label>
+
+        <div class="photo-grid" id="photo-grid"></div>
+        <p class="photo-count" id="photo-count"></p>
       </section>
 
       <section class="form-section">
@@ -71,14 +92,60 @@
 </div>
 
 <script>
-  // Show a preview of the new photo, if one is chosen
-  const fileInput = document.getElementById("image");
-  const preview = document.getElementById("preview");
+  const MAX = 5;
+  const input = document.getElementById("images");
+  const grid = document.getElementById("photo-grid");
+  const note = document.getElementById("photo-count");
+  const existingTiles = document.querySelectorAll("#current-photos .photo-tile");
+  const removeBoxes = document.querySelectorAll(".remove-box");
 
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    if (file) {
-      preview.src = URL.createObjectURL(file);
+  // How many new photos can still be added
+  function slotsLeft() {
+    const removed = document.querySelectorAll(".remove-box:checked").length;
+    return MAX - (existingTiles.length - removed);
+  }
+
+  function refresh() {
+    let files = Array.from(input.files);
+    const allowed = Math.max(slotsLeft(), 0);
+    let message = "";
+
+    if (files.length > allowed) {
+      files = files.slice(0, allowed);
+      const dt = new DataTransfer();
+      files.forEach((f) => dt.items.add(f));
+      input.files = dt.files;
+      message = allowed === 0
+        ? "You already have " + MAX + " photos. Remove one to add another."
+        : "You can add only " + allowed + " more photo" + (allowed === 1 ? "" : "s") + ", so extra photos were skipped.";
     }
+
+    grid.innerHTML = "";
+    files.forEach((file, i) => {
+      const tile = document.createElement("div");
+      tile.className = "photo-tile";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "New photo " + (i + 1);
+      tile.appendChild(img);
+      const badge = document.createElement("span");
+      badge.className = "photo-badge";
+      badge.textContent = "New";
+      tile.appendChild(badge);
+      grid.appendChild(tile);
+    });
+
+    note.textContent = message || (slotsLeft() > 0
+      ? "You can add " + slotsLeft() + " more photo" + (slotsLeft() === 1 ? "" : "s") + "."
+      : "You have " + MAX + " photos, the maximum.");
+  }
+
+  input.addEventListener("change", refresh);
+  removeBoxes.forEach((box) => {
+    box.addEventListener("change", () => {
+      box.closest(".photo-tile").classList.toggle("removed", box.checked);
+      refresh();
+    });
   });
+  refresh();
 </script>

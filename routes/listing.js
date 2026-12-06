@@ -1,21 +1,49 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
+const ExpressError = require("../utils/ExpressError.js");
 const Listing = require("../models/listing.js");
 const {isLoggedIn, isOwner, validateListing} = require("../middleware.js")
 const listingController = require("../controllers/listings.js");
 const multer = require('multer');
 const {storage} = require("../cloudConfig.js");
-const upload = multer({storage});
+
+const MAX_IMAGES = 5;
+
+const upload = multer({
+    storage,
+    limits: { files: MAX_IMAGES, fileSize: 5 * 1024 * 1024 }, // 5 images, 5 MB each
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith("image/")) return cb(null, true);
+        cb(new ExpressError(400, "Only image files are allowed."));
+    },
+});
+
+// Runs the upload and turns upload errors into a friendly message
+const uploadImages = (req, res, next) => {
+    upload.array("images", MAX_IMAGES)(req, res, (err) => {
+        if (!err) return next();
+
+        let message = err.message || "Image upload failed.";
+        if (err.code === "LIMIT_UNEXPECTED_FILE" || err.code === "LIMIT_FILE_COUNT") {
+            message = `You can upload a maximum of ${MAX_IMAGES} images.`;
+        }
+        if (err.code === "LIMIT_FILE_SIZE") {
+            message = "Each image must be 5 MB or smaller.";
+        }
+        req.flash("error", message);
+        res.redirect(req.params.id ? `/listings/${req.params.id}/edit` : "/listings/new");
+    });
+};
 
 router
     .route("/")
         .get(wrapAsync(listingController.index))
-       .post(
-        isLoggedIn,
-        upload.single('listing[image][url]'),
-        validateListing,
-        wrapAsync(listingController.createListing));
+        .post(
+            isLoggedIn,
+            uploadImages,
+            validateListing,
+            wrapAsync(listingController.createListing));
 
 
 // New Route
@@ -26,9 +54,9 @@ router
         .get(wrapAsync(listingController.showListing))
         .put(
             isLoggedIn,
-            isOwner, 
-            upload.single('listing[image][url]'),
-            validateListing, 
+            isOwner,
+            uploadImages,
+            validateListing,
             wrapAsync(listingController.updateListing)
         )
         .delete(isLoggedIn, isOwner, wrapAsync(listingController.destroyListing)

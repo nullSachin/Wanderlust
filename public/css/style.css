@@ -1344,3 +1344,99 @@ body {
         height: 240px;
     }
 }
+
+/* ===== Multiple photos ===== */
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+.photo-grid:empty {
+    display: none;
+}
+.photo-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f1f1f1;
+}
+.photo-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.15s ease;
+}
+.photo-tile.removed img {
+    opacity: 0.3;
+}
+.photo-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(34, 34, 34, 0.85);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+.photo-remove {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #c4262e;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    margin: 0;
+    cursor: pointer;
+}
+.photo-count {
+    font-size: 0.85rem;
+    color: #717171;
+    margin: 10px 0 0;
+}
+.upload-box-sm {
+    min-height: 90px;
+    margin-top: 12px;
+}
+
+/* Gallery on the details page */
+.gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    overflow-x: auto;
+}
+.gallery-thumb {
+    flex: 0 0 84px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    background: none;
+    opacity: 0.7;
+    cursor: pointer;
+}
+.gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.gallery-thumb:hover {
+    opacity: 1;
+}
+.gallery-thumb.active {
+    border-color: #fe424d;
+    opacity: 1;
+}

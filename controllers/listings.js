@@ -1,8 +1,22 @@
 const Listing = require("../models/listing");
 const User = require("../models/user.js");
+const cloudinary = require("cloudinary").v2;
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
+
+// Deletes images from Cloudinary (a failure here never blocks the request)
+const removeFromCloudinary = async (images) => {
+    await Promise.all(
+        images
+            .filter((img) => img.filename)
+            .map((img) =>
+                cloudinary.uploader.destroy(img.filename).catch((e) =>
+                    console.error("Cloudinary delete failed:", e.message)
+                )
+            )
+    );
+};
 
 module.exports.index = async (req, res) => {
     const allListings = await Listing.find({});
@@ -79,48 +93,84 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async (req, res, next) => {
+    const files = req.files || [];
+    if (files.length < 1) {
+        req.flash("error", "Please add at least 1 image.");
+        return res.redirect("/listings/new");
+    }
+    const images = files.map((f) => ({ url: f.path, filename: f.filename }));
+
     let response = await geocodingClient
     .forwardGeocode({
         query: req.body.listing.location,
         limit: 1,
     })
     .send();
-    
-    let url = req.file.path;
-    let filename = req.file.filename;
+
+    if (!response.body.features.length) {
+        await removeFromCloudinary(images);
+        req.flash("error", "We could not find that location. Please check it and try again.");
+        return res.redirect("/listings/new");
+    }
+
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
-    newListing.image = {url, filename};
-
+    newListing.images = images;
     newListing.geometry = response.body.features[0].geometry;
 
-    let savedListing = await newListing.save();
+    await newListing.save();
 
     req.flash("success", "New Listing Created!");
-    return res.redirect("/listings");    
+    return res.redirect("/listings");
 };
 
 module.exports.renderEditForm = async (req, res) => {
-  let { id } = req.params;
-  const listing = await Listing.findById(id);
-   if(!listing) {
+    let { id } = req.params;
+    const listing = await Listing.findById(id);
+    if(!listing) {
         req.flash("error", "Listing you requested for does not exist!");
         return res.redirect("/listings");
     }
-    let originalImageUrl = listing.image.url;
-    originalImageUrl = originalImageUrl.replace("/upload", "/upload/w_250");
-
-  res.render("listings/edit.ejs", { listing, originalImageUrl });
+    res.render("listings/edit.ejs", { listing });
 };
 
 module.exports.updateListing = async (req, res) => {
-    let { id } = req.params;
-    let listing = await Listing.findByIdAndUpdate(id, { ...req.body.listing });
+    const { id } = req.params;
+    const { deleteImages = [], ...fields } = req.body.listing;
+    const newImages = (req.files || []).map((f) => ({ url: f.path, filename: f.filename }));
+
+    const listing = await Listing.findById(id);
+    if (!listing) {
+        await removeFromCloudinary(newImages);
+        req.flash("error", "Listing you requested for does not exist!");
+        return res.redirect("/listings");
+    }
+
+    // Work out which photos stay, which go, and which are new
+    const removeNames = [].concat(deleteImages);
+    const current = listing.photos.map((p) => ({ url: p.url, filename: p.filename }));
+    const kept = current.filter((p) => !removeNames.includes(p.filename));
+    const removed = current.filter((p) => removeNames.includes(p.filename));
+    const finalImages = [...kept, ...newImages];
+
+    // The server enforces the 1 to 5 rule even if the browser check is bypassed
+    if (finalImages.length < 1 || finalImages.length > 5) {
+        await removeFromCloudinary(newImages);
+        req.flash(
+            "error",
+            finalImages.length < 1
+                ? "A listing needs at least 1 image."
+                : "A listing can have a maximum of 5 images."
+        );
+        return res.redirect(`/listings/${id}/edit`);
+    }
+
+    listing.set(fields);
 
     // Find the new map position for the edited location
     let response = await geocodingClient
         .forwardGeocode({
-            query: req.body.listing.location,
+            query: fields.location,
             limit: 1,
         })
         .send();
@@ -128,20 +178,22 @@ module.exports.updateListing = async (req, res) => {
         listing.geometry = response.body.features[0].geometry;
     }
 
-    if (typeof req.file !== "undefined") {
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = { url, filename };
-    }
+    listing.images = finalImages;
+    listing.set("image", undefined); // old single image is now part of the list
 
     await listing.save();
+    await removeFromCloudinary(removed);
+
     req.flash("success", "Listing Updated!");
     res.redirect(`/listings/${id}`);
 };
 
 module.exports.destroyListing = async (req, res) => {
-  let { id } = req.params;
-  let deletedListing = await Listing.findByIdAndDelete(id);
-  req.flash("success", "Listing Deleted!");
-  res.redirect("/listings");
+    let { id } = req.params;
+    let deletedListing = await Listing.findByIdAndDelete(id);
+    if (deletedListing) {
+        await removeFromCloudinary(deletedListing.photos);
+    }
+    req.flash("success", "Listing Deleted!");
+    res.redirect("/listings");
 };

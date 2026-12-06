@@ -12,7 +12,7 @@
     <form action="/listings" method="POST" enctype="multipart/form-data" novalidate class="needs-validation">
 
       <section class="form-section">
-        <h2 class="form-section-title">Describe your place</h2>
+        <h2 class="form-section-title">The basics</h2>
         <p class="form-section-hint">A clear title and description help travelers decide.</p>
 
         <div class="auth-field">
@@ -29,19 +29,21 @@
       </section>
 
       <section class="form-section">
-        <h2 class="form-section-title">Photo</h2>
-        <p class="form-section-hint">Choose a bright, well-lit photo of the place.</p>
+        <h2 class="form-section-title">Photos</h2>
+        <p class="form-section-hint">Add 1 to 5 photos. The first one is the cover photo.</p>
 
-        <label class="upload-box" for="image">
-          <input type="file" id="image" name="listing[image][url]" accept="image/*" required>
-          <img id="preview" class="upload-preview" alt="Selected photo preview" hidden>
-          <span class="upload-empty" id="upload-empty">
+        <label class="upload-box" for="images">
+          <input type="file" id="images" name="images" accept="image/*" multiple required>
+          <span class="upload-empty">
             <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span class="upload-title">Click to upload a photo</span>
-            <span class="upload-hint">JPG or PNG</span>
+            <span class="upload-title">Click to upload photos</span>
+            <span class="upload-hint">JPG, PNG, WebP, AVIF or GIF, up to 5 photos, 5 MB each</span>
           </span>
         </label>
-        <div class="invalid-feedback">Please choose a photo.</div>
+        <div class="invalid-feedback">Please choose at least 1 photo.</div>
+
+        <div class="photo-grid" id="photo-grid"></div>
+        <p class="photo-count" id="photo-count" hidden></p>
       </section>
 
       <section class="form-section">
@@ -76,20 +78,42 @@
 </div>
 
 <script>
-  // Show a preview of the chosen photo inside the upload box
-  const fileInput = document.getElementById("image");
-  const preview = document.getElementById("preview");
-  const emptyState = document.getElementById("upload-empty");
+  const MAX = 5;
+  const input = document.getElementById("images");
+  const grid = document.getElementById("photo-grid");
+  const note = document.getElementById("photo-count");
 
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    if (!file) {
-      preview.hidden = true;
-      emptyState.hidden = false;
-      return;
+  input.addEventListener("change", () => {
+    let files = Array.from(input.files);
+    let message = "";
+
+    // More than 5 chosen: keep only the first 5
+    if (files.length > MAX) {
+      files = files.slice(0, MAX);
+      const dt = new DataTransfer();
+      files.forEach((f) => dt.items.add(f));
+      input.files = dt.files;
+      message = "You can add up to " + MAX + " photos, so only the first " + MAX + " were kept.";
     }
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-    emptyState.hidden = true;
+
+    grid.innerHTML = "";
+    files.forEach((file, i) => {
+      const tile = document.createElement("div");
+      tile.className = "photo-tile";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "Selected photo " + (i + 1);
+      tile.appendChild(img);
+      if (i === 0) {
+        const badge = document.createElement("span");
+        badge.className = "photo-badge";
+        badge.textContent = "Cover";
+        tile.appendChild(badge);
+      }
+      grid.appendChild(tile);
+    });
+
+    note.hidden = files.length === 0;
+    note.textContent = message || files.length + " of " + MAX + " photos selected";
   });
 </script>
