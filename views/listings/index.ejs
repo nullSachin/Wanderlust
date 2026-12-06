@@ -68,6 +68,16 @@
 <script>
     const isLoggedIn = document.getElementById("page-data").dataset.loggedIn === "true";
 
+    // How far one click should scroll: a whole number of cards, so no card is cut in half
+    function scrollStep(row) {
+        const first = row.firstElementChild;
+        if (!first) return row.clientWidth;
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 16;
+        const cardWidth = first.getBoundingClientRect().width;
+        const perView = Math.max(1, Math.floor((row.clientWidth + gap) / (cardWidth + gap)));
+        return perView * (cardWidth + gap);
+    }
+
     // Scroll arrows for every sideways row
     document.querySelectorAll(".wl-section").forEach(function (section) {
         const row = section.querySelector(".wl-row");
@@ -80,10 +90,10 @@
             next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
         }
         prev.addEventListener("click", function () {
-            row.scrollBy({ left: -row.clientWidth * 0.9, behavior: "smooth" });
+            row.scrollBy({ left: -scrollStep(row), behavior: "smooth" });
         });
         next.addEventListener("click", function () {
-            row.scrollBy({ left: row.clientWidth * 0.9, behavior: "smooth" });
+            row.scrollBy({ left: scrollStep(row), behavior: "smooth" });
         });
         row.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);

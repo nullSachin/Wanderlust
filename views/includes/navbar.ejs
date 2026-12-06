@@ -50,6 +50,11 @@
         <a class="nav-link d-none d-xl-inline" href="/listings">Help Centre</a>
       <% } %>
 
+      <!-- Dark / light mode button (tablet and up) -->
+      <button type="button" class="theme-toggle d-none d-md-flex" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+
       <!-- One dropdown for everyone: avatar when logged in, hamburger when logged out -->
       <div class="dropdown <%= currUser ? '' : 'd-xl-none' %>">
         <button class="user-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">
@@ -65,6 +70,14 @@
             <i class="fa-regular fa-compass" style="color:#fe424d;"></i> WanderLust
           </li>
           <li><hr class="dropdown-divider"></li>
+
+          <!-- Dark / light mode item (phones only, the bar has the button on bigger screens) -->
+          <li class="d-md-none">
+            <button type="button" class="dropdown-item" data-theme-toggle>
+              <i class="fa-solid fa-moon me-2"></i><span class="theme-label">Dark mode</span>
+            </button>
+          </li>
+          <li class="d-md-none"><hr class="dropdown-divider"></li>
 
           <!-- These links live in the bar on big screens, so they only show here below xl -->
           <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-magnifying-glass me-2"></i>Explore</a></li>
@@ -91,3 +104,33 @@
 
   </div>
 </nav>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggles = document.querySelectorAll("[data-theme-toggle]");
+
+    function apply(theme) {
+      var dark = theme === "dark";
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-bs-theme", theme);
+      toggles.forEach(function (btn) {
+        var icon = btn.querySelector("i");
+        if (icon) icon.className = (dark ? "fa-solid fa-sun" : "fa-solid fa-moon") + (btn.classList.contains("dropdown-item") ? " me-2" : "");
+        var label = btn.querySelector(".theme-label");
+        if (label) label.textContent = dark ? "Light mode" : "Dark mode";
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      });
+    }
+
+    apply(root.getAttribute("data-theme") || "light");
+
+    toggles.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        apply(next);
+      });
+    });
+  })();
+</script>
