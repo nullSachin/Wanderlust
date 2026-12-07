@@ -2,9 +2,10 @@ const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
 const passport = require("passport");
-const { saveRedirectUrl } = require("../middleware.js");
+const { saveRedirectUrl, isLoggedIn } = require("../middleware.js");
 
 const userController = require("../controllers/users.js");
+const accountController = require("../controllers/account.js");
 
 router
     .route("/signup")
@@ -42,5 +43,9 @@ router
     .route("/reset-password/:token")
         .get(wrapAsync(userController.renderResetForm))
         .post(wrapAsync(userController.resetPassword));
+
+// My listings and Favourites (login required)
+router.get("/mylistings", isLoggedIn, wrapAsync(accountController.myListings));
+router.get("/favourites", isLoggedIn, wrapAsync(accountController.favourites));
 
 module.exports = router;

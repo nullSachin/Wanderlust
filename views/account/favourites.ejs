@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="page-head">
+  <div>
+    <h1>Favourites</h1>
+    <p>The stays you love, saved for your next getaway.</p>
+  </div>
+</div>
+
+<% if (listings.length) { %>
+  <div class="wl-grid" data-remove-on-unfavourite>
+    <% for (let listing of listings) { %>
+      <div class="my-card">
+        <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
+        <div class="my-card-actions">
+          <button type="button" class="wl-btn wl-btn-sm fav-remove" data-id="<%= listing._id %>">
+            <i class="fa-solid fa-heart-crack me-1"></i> Remove
+          </button>
+        </div>
+      </div>
+    <% } %>
+  </div>
+<% } %>
+
+<div class="empty-state" id="fav-empty" <%= listings.length ? "hidden" : "" %>>
+  <i class="fa-regular fa-heart"></i>
+  <h2>No favourites yet</h2>
+  <p>Tap the heart on any listing to save it here.</p>
+  <a href="/listings" class="wl-btn wl-btn-primary">Explore places</a>
+</div>
+
+<script src="/js/favourites.js"></script>

@@ -40,7 +40,7 @@
 
     <!-- RIGHT: links, buttons and the menu -->
     <div class="nav-right">
-      <a class="nav-link d-none d-xl-inline" href="/listings/new">Airbnb your home</a>
+      <a class="nav-link d-none d-xl-inline" href="/listings/new">Host on WanderLust</a>
 
       <% if(!currUser){ %>
         <a class="pill-btn d-none d-lg-inline-block" href="/signup">Sign up</a>
@@ -50,13 +50,8 @@
         <a class="nav-link d-none d-xl-inline" href="/listings">Help Centre</a>
       <% } %>
 
-      <!-- Dark / light mode button (tablet and up) -->
-      <button type="button" class="theme-toggle d-none d-md-flex" data-theme-toggle aria-label="Switch to dark mode">
-        <i class="fa-solid fa-moon"></i>
-      </button>
-
-      <!-- One dropdown for everyone: avatar when logged in, hamburger when logged out -->
-      <div class="dropdown <%= currUser ? '' : 'd-xl-none' %>">
+      <!-- One menu for everyone: avatar when logged in, hamburger when logged out -->
+      <div class="dropdown">
         <button class="user-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">
           <% if(currUser){ %>
             <span class="user-avatar-circle"><%= currUser.username.charAt(0).toUpperCase() %></span>
@@ -71,17 +66,22 @@
           </li>
           <li><hr class="dropdown-divider"></li>
 
-          <!-- Dark / light mode item (phones only, the bar has the button on bigger screens) -->
-          <li class="d-md-none">
+          <!-- Dark / light mode (on every screen size) -->
+          <li>
             <button type="button" class="dropdown-item" data-theme-toggle>
               <i class="fa-solid fa-moon me-2"></i><span class="theme-label">Dark mode</span>
             </button>
           </li>
-          <li class="d-md-none"><hr class="dropdown-divider"></li>
+
+          <% if(currUser){ %>
+            <li><hr class="dropdown-divider"></li>
+          <% } else { %>
+            <li class="d-xl-none"><hr class="dropdown-divider"></li>
+          <% } %>
 
           <!-- These links live in the bar on big screens, so they only show here below xl -->
           <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-magnifying-glass me-2"></i>Explore</a></li>
-          <li class="d-xl-none"><a class="dropdown-item" href="/listings/new"><i class="fa-regular fa-square-plus me-2"></i>Airbnb your home</a></li>
+          <li class="d-xl-none"><a class="dropdown-item" href="/listings/new"><i class="fa-regular fa-square-plus me-2"></i>Host on WanderLust</a></li>
           <% if(currUser){ %>
             <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-binoculars me-2"></i>Experiences</a></li>
             <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-regular fa-circle-question me-2"></i>Help Centre</a></li>
@@ -89,6 +89,7 @@
 
           <% if(currUser){ %>
             <li class="d-xl-none"><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/favourites"><i class="fa-regular fa-heart me-2"></i>Favourites</a></li>
             <li><a class="dropdown-item" href="/mylistings"><i class="fa-regular fa-rectangle-list me-2"></i>My listings</a></li>
             <li><a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2"></i>Edit profile</a></li>
             <li><hr class="dropdown-divider"></li>

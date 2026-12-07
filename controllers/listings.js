@@ -193,6 +193,8 @@ module.exports.destroyListing = async (req, res) => {
     let deletedListing = await Listing.findByIdAndDelete(id);
     if (deletedListing) {
         await removeFromCloudinary(deletedListing.photos);
+        // Remove the deleted listing from everyone's favourites
+        await User.updateMany({ favourites: id }, { $pull: { favourites: id } });
     }
     req.flash("success", "Listing Deleted!");
     res.redirect("/listings");
