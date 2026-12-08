@@ -1,8 +1,23 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <div class="alert alert-danger col-6 offset-3" role="alert">
-        <p class="alert-heading"> <%= message %></p>
-       
-    </div>
+<% const code = locals.statusCode || 500; %>
+
+<div class="error-page">
+  <i class="fa-regular fa-compass"></i>
+  <div class="error-code"><%= code %></div>
+
+  <% if (code === 404) { %>
+    <h1>We can't find that page</h1>
+    <p>The link may be broken, or the page may have moved.</p>
+  <% } else { %>
+    <h1>Something went wrong</h1>
+    <p><%= locals.message || "Please try again in a moment." %></p>
+  <% } %>
+
+  <div class="error-actions">
+    <a href="/listings" class="wl-btn wl-btn-primary">Back to home</a>
+    <button type="button" class="wl-btn" onclick="history.back()">Go back</button>
+  </div>
+
+  <p class="error-help">Need help? <a href="/help">Visit the Help Centre</a> or <a href="/contact">contact us</a>.</p>
 </div>

@@ -19,6 +19,7 @@ const User = require("./models/user.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const pagesRouter = require("./routes/pages.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -122,6 +123,7 @@ app.get("/", (req, res) => {
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
+app.use("/", pagesRouter);
 
 ["/mylistings", "/profile", "/favourites"].forEach((path) => {
     app.get(path, (req, res) => {
@@ -134,13 +136,20 @@ app.use((req, res, next) => {
     next(new ExpressError(404, "Page Not Found!"));
 });
 
-app.use((err, req, res, next) => { 
-    res.locals.currUser = req.user || null; 
-    res.locals.success = res.locals.success || []; 
-    res.locals.error = res.locals.error || []; 
-    let { statusCode=500, message="Something went wrong!"} = err; 
-    res.status(statusCode).render("error.ejs", {message});
- });
+app.use((err, req, res, next) => {
+    res.locals.currUser = req.user || null;
+    res.locals.success = res.locals.success || [];
+    res.locals.error = res.locals.error || [];
+
+    let { statusCode = 500, message = "Something went wrong!" } = err;
+
+    // On the live site, never show technical details for server errors
+    if (statusCode >= 500 && process.env.NODE_ENV === "production") {
+        message = "Something went wrong on our side. Please try again in a moment.";
+    }
+
+    res.status(statusCode).render("error.ejs", { message, statusCode });
+});
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => {

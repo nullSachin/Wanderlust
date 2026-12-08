@@ -46,8 +46,8 @@
         <a class="pill-btn d-none d-lg-inline-block" href="/signup">Sign up</a>
         <a class="pill-btn pill-btn-primary d-none d-lg-inline-block" href="/login">Log in</a>
       <% } else { %>
-        <a class="nav-link d-none d-xl-inline" href="/listings">Experiences</a>
-        <a class="nav-link d-none d-xl-inline" href="/listings">Help Centre</a>
+        <a class="nav-link d-none d-xl-inline" href="/experiences">Experiences</a>
+        <a class="nav-link d-none d-xl-inline" href="/help">Help Centre</a>
       <% } %>
 
       <!-- One menu for everyone: avatar when logged in, hamburger when logged out -->
@@ -83,8 +83,8 @@
           <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-magnifying-glass me-2"></i>Explore</a></li>
           <li class="d-xl-none"><a class="dropdown-item" href="/listings/new"><i class="fa-regular fa-square-plus me-2"></i>Host on WanderLust</a></li>
           <% if(currUser){ %>
-            <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-binoculars me-2"></i>Experiences</a></li>
-            <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-regular fa-circle-question me-2"></i>Help Centre</a></li>
+            <li class="d-xl-none"><a class="dropdown-item" href="/experiences"><i class="fa-solid fa-binoculars me-2"></i>Experiences</a></li>
+            <li class="d-xl-none"><a class="dropdown-item" href="/help"><i class="fa-regular fa-circle-question me-2"></i>Help Centre</a></li>
           <% } %>
 
           <% if(currUser){ %>

@@ -1,0 +1,56 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="info-wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>Contact us</h1>
+      <p>We read every message and reply as soon as we can.</p>
+    </div>
+  </div>
+
+  <section class="info-card">
+    <h2>Email</h2>
+    <div class="contact-email" id="contact-email"><%= supportEmail %></div>
+    <div class="info-actions">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=<%= supportEmail %>&su=WanderLust%20support" target="_blank" rel="noopener" class="wl-btn wl-btn-primary">Write in Gmail</a>
+      <button type="button" class="wl-btn" id="copy-email" data-email="<%= supportEmail %>">Copy email address</button>
+    </div>
+    <p class="contact-hint">Use another email service? Copy the address and write to us from there.</p>
+  </section>
+
+  <section class="info-card">
+    <h2>To help us answer quickly, please include</h2>
+    <ul>
+      <li>The page address (link) where the problem happened.</li>
+      <li>What you expected, and what happened instead.</li>
+      <li>A screenshot, if you can, and the device and browser you use.</li>
+    </ul>
+  </section>
+
+  <section class="info-card">
+    <h2>Report a bug on GitHub</h2>
+    <p>WanderLust is open source. You can report a bug or suggest a feature on <a href="https://github.com/nullSachin/Wanderlust/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+  </section>
+
+  <section class="info-card">
+    <h2>Looking for answers?</h2>
+    <p>Many questions are answered in the <a href="/help">Help Centre</a>.</p>
+  </section>
+
+</div>
+
+<script>
+  const copyBtn = document.getElementById("copy-email");
+
+  copyBtn.addEventListener("click", async () => {
+    const email = copyBtn.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+      copyBtn.textContent = "Copied!";
+    } catch (e) {
+      window.prompt("Copy this email address:", email);
+    }
+    setTimeout(() => { copyBtn.textContent = "Copy email address"; }, 2000);
+  });
+</script>

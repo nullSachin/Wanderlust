@@ -8,13 +8,20 @@ async function toggleFavourite(id) {
     return res.json();
 }
 
-// Heart buttons and Remove buttons on the My listings and Favourites pages
+// Heart buttons and Remove buttons on the Experiences, My listings and Favourites pages
 document.addEventListener("click", async function (e) {
     const heart = e.target.closest(".fav-btn");
     const removeBtn = e.target.closest(".fav-remove");
     const btn = heart || removeBtn;
     if (!btn) return;
     e.preventDefault();
+
+    // Logged-out visitors are sent to the login page
+    const pageData = document.getElementById("page-data");
+    if (pageData && pageData.dataset.loggedIn !== "true") {
+        window.location.href = "/login";
+        return;
+    }
 
     try {
         let data = await toggleFavourite(btn.dataset.id);

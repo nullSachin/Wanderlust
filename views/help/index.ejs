@@ -1,0 +1,67 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="help-wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>Help Centre</h1>
+      <p>Answers to common questions about using WanderLust.</p>
+    </div>
+  </div>
+
+  <div class="help-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" id="help-search" placeholder="Search for help" aria-label="Search for help">
+  </div>
+
+  <div id="help-groups">
+    <% groups.forEach(function (g) { %>
+      <section class="help-group">
+        <h2 class="help-group-title"><i class="<%= g.icon %>"></i> <%= g.title %></h2>
+        <% g.items.forEach(function (item) { %>
+          <details class="help-item">
+            <summary><%= item.q %></summary>
+            <div class="help-answer"><%- item.a %></div>
+          </details>
+        <% }) %>
+      </section>
+    <% }) %>
+  </div>
+
+  <p id="help-empty" class="help-empty" hidden>No answers found. Try different words, or email us below.</p>
+
+  <section class="help-contact">
+    <h2>Still need help?</h2>
+    <p>Send us an email and we will get back to you.</p>
+    <div class="help-contact-actions">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=wanderlust.support@gmail.com&su=WanderLust%20support" target="_blank" rel="noopener" class="wl-btn wl-btn-primary">Email support</a>
+      <a href="/contact" class="wl-btn">Other ways to contact us</a>
+      <a href="https://github.com/nullSachin/Wanderlust/issues" target="_blank" rel="noopener" class="wl-btn">Report an issue on GitHub</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const input = document.getElementById("help-search");
+  const items = document.querySelectorAll(".help-item");
+  const groups = document.querySelectorAll(".help-group");
+  const empty = document.getElementById("help-empty");
+
+  input.addEventListener("input", () => {
+    const term = input.value.trim().toLowerCase();
+    let found = 0;
+
+    items.forEach((item) => {
+      const match = !term || item.textContent.toLowerCase().includes(term);
+      item.hidden = !match;
+      item.open = Boolean(term) && match;
+      if (match) found++;
+    });
+
+    groups.forEach((g) => {
+      g.hidden = !g.querySelector(".help-item:not([hidden])");
+    });
+    empty.hidden = found > 0;
+  });
+</script>
