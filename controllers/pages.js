@@ -78,3 +78,15 @@ module.exports.cancellation = (req, res) => {
 module.exports.contact = (req, res) => {
     res.render("pages/contact", { supportEmail: "wanderlust.support@gmail.com" });
 };
+
+module.exports.about = (req, res) => {
+    res.render("pages/about");
+};
+
+module.exports.howItWorks = (req, res) => {
+    res.render("pages/how-it-works");
+};
+
+module.exports.sitemap = (req, res) => {
+    res.render("pages/sitemap", { categories });
+};

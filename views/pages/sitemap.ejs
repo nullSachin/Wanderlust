@@ -1,0 +1,95 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="info-wrap info-wide">
+
+  <div class="page-head">
+    <div>
+      <h1>Sitemap</h1>
+      <p>Every page on WanderLust, in one place.</p>
+    </div>
+  </div>
+
+  <div class="sm-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" id="sm-search" placeholder="Find a page" aria-label="Find a page">
+  </div>
+
+  <div class="sm-grid">
+
+    <section class="sm-card">
+      <h2 class="sm-title"><span class="sm-badge"><i class="fa-solid fa-compass"></i></span> Explore</h2>
+      <div class="sm-links">
+        <a class="sm-link sm-item" href="/listings"><i class="fa-solid fa-border-all sm-ico"></i><span class="sm-text">All stays</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/experiences"><i class="fa-solid fa-binoculars sm-ico"></i><span class="sm-text">Experiences</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/listings/new"><i class="fa-solid fa-square-plus sm-ico"></i><span class="sm-text">Host on WanderLust</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="sm-card">
+      <h2 class="sm-title"><span class="sm-badge"><i class="fa-solid fa-user"></i></span> Your account</h2>
+      <div class="sm-links">
+        <a class="sm-link sm-item" href="/signup"><i class="fa-solid fa-user-plus sm-ico"></i><span class="sm-text">Sign up</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/login"><i class="fa-solid fa-right-to-bracket sm-ico"></i><span class="sm-text">Log in</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/forgot-password"><i class="fa-solid fa-key sm-ico"></i><span class="sm-text">Forgot password</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/favourites"><i class="fa-solid fa-heart sm-ico"></i><span class="sm-text">Favourites</span><span class="sm-tag"><i class="fa-solid fa-lock"></i> Log in required</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/mylistings"><i class="fa-solid fa-rectangle-list sm-ico"></i><span class="sm-text">My listings</span><span class="sm-tag"><i class="fa-solid fa-lock"></i> Log in required</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="sm-card">
+      <h2 class="sm-title"><span class="sm-badge"><i class="fa-solid fa-life-ring"></i></span> Support</h2>
+      <div class="sm-links">
+        <a class="sm-link sm-item" href="/help"><i class="fa-solid fa-circle-question sm-ico"></i><span class="sm-text">Help Centre</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/safety"><i class="fa-solid fa-shield-halved sm-ico"></i><span class="sm-text">Safety information</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/cancellation"><i class="fa-solid fa-calendar-xmark sm-ico"></i><span class="sm-text">Cancellation options</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/contact"><i class="fa-solid fa-envelope sm-ico"></i><span class="sm-text">Contact us</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="sm-card">
+      <h2 class="sm-title"><span class="sm-badge"><i class="fa-solid fa-circle-info"></i></span> WanderLust</h2>
+      <div class="sm-links">
+        <a class="sm-link sm-item" href="/about"><i class="fa-solid fa-circle-info sm-ico"></i><span class="sm-text">About WanderLust</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/how-it-works"><i class="fa-solid fa-lightbulb sm-ico"></i><span class="sm-text">How it works</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="/sitemap"><i class="fa-solid fa-sitemap sm-ico"></i><span class="sm-text">Sitemap</span><i class="fa-solid fa-chevron-right sm-arrow"></i></a>
+        <a class="sm-link sm-item" href="https://github.com/nullSachin/Wanderlust/issues" target="_blank" rel="noopener"><i class="fa-solid fa-bug sm-ico"></i><span class="sm-text">Report an issue</span><i class="fa-solid fa-arrow-up-right-from-square sm-arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="sm-card sm-wide">
+      <h2 class="sm-title"><span class="sm-badge"><i class="fa-solid fa-layer-group"></i></span> Categories</h2>
+      <div class="sm-chips">
+        <% categories.forEach(function (c) { %>
+          <a class="sm-chip sm-item" href="/listings?category=<%= c.slug %>"><i class="<%= c.icon %>"></i> <%= c.name %></a>
+        <% }) %>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="sm-empty" id="sm-empty" hidden>No pages match your search.</p>
+
+</div>
+
+<script>
+  const search = document.getElementById("sm-search");
+  const items = document.querySelectorAll(".sm-item");
+  const cards = document.querySelectorAll(".sm-card");
+  const empty = document.getElementById("sm-empty");
+
+  search.addEventListener("input", () => {
+    const term = search.value.trim().toLowerCase();
+    let found = 0;
+
+    items.forEach((el) => {
+      const match = !term || el.textContent.toLowerCase().includes(term);
+      el.hidden = !match;
+      if (match) found++;
+    });
+
+    cards.forEach((card) => {
+      card.hidden = !card.querySelector(".sm-item:not([hidden])");
+    });
+    empty.hidden = found > 0;
+  });
+</script>
