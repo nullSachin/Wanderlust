@@ -1,67 +1,102 @@
 <% layout("/layouts/boilerplate") %>
 
 <div id="filters">
-    <div class="filter"><div><i class="fa-solid fa-fire"></i></div><p>Trending</p></div>
-    <div class="filter"><div><i class="fa-solid fa-bed"></i></div><p>Rooms</p></div>
-    <div class="filter"><div><i class="fa-solid fa-mountain-city"></i></div><p>Iconic cities</p></div>
-    <div class="filter"><div><i class="fa-solid fa-mountain"></i></div><p>Mountains</p></div>
-    <div class="filter"><div><i class="fa-brands fa-fort-awesome"></i></div><p>Castles</p></div>
-    <div class="filter"><div><i class="fa-solid fa-person-swimming"></i></div><p>Amazing Pools</p></div>
-    <div class="filter"><div><i class="fa-solid fa-campground"></i></div><p>Camping</p></div>
-    <div class="filter"><div><i class="fa-solid fa-cow"></i></div><p>Farms</p></div>
-    <div class="filter"><div><i class="fa-regular fa-snowflake"></i></div><p>Arctic</p></div>
-    <div class="filter"><div><i class="fa-solid fa-igloo"></i></div><p>Domes</p></div>
-    <div class="filter"><div><i class="fa-solid fa-ship"></i></div><p>Boats</p></div>
+    <% categories.forEach(function (c) { %>
+        <% const isActive = active && active.slug === c.slug; %>
+        <a href="<%= isActive ? '/listings' : '/listings?category=' + c.slug %>" class="filter <%= isActive ? 'active' : '' %>">
+            <div><i class="<%= c.icon %>"></i></div>
+            <p><%= c.name %></p>
+        </a>
+    <% }) %>
 </div>
 
-<% if (destinations.length) { %>
-<section class="wl-section">
-    <div class="wl-section-head">
-        <h2>Destinations for you</h2>
-        <div class="wl-arrows">
-            <button type="button" class="wl-arrow" data-dir="-1" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="wl-arrow" data-dir="1" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-    </div>
-    <div class="wl-row">
-        <% for (let d of destinations) { %>
-            <a href="/listings" class="wl-dest">
-                <img src="<%= d.cover %>" alt="<%= d.location %>" loading="lazy">
-                <div class="wl-dest-name"><%= d.location %></div>
-                <div class="wl-dest-sub"><%= d.country %></div>
-            </a>
-        <% } %>
-    </div>
-</section>
-<% } %>
+<% if (active) { %>
 
-<% for (let section of popularSections) { %>
-<section class="wl-section">
-    <div class="wl-section-head">
-        <h2>Popular homes in <%= section.country %></h2>
-        <div class="wl-arrows">
-            <button type="button" class="wl-arrow" data-dir="-1" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="wl-arrow" data-dir="1" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+    <!-- A category is chosen -->
+    <section class="wl-section">
+        <div class="wl-section-head">
+            <h2><%= active.name %> <span class="wl-count">&middot; <%= filtered.length %> <%= filtered.length === 1 ? "stay" : "stays" %></span></h2>
+            <a href="/listings" class="wl-btn wl-btn-sm">Clear filter</a>
         </div>
-    </div>
-    <div class="wl-row">
-        <% for (let listing of section.listings) { %>
-            <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
-        <% } %>
-    </div>
-</section>
-<% } %>
 
-<section class="wl-section">
-    <div class="wl-section-head">
-        <h2>All stays</h2>
-    </div>
-    <div class="wl-grid">
-        <% for (let listing of allListings) { %>
-            <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
+        <% if (filtered.length) { %>
+            <div class="wl-grid">
+                <% for (let listing of filtered) { %>
+                    <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
+                <% } %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <i class="<%= active.icon %>"></i>
+                <h2>No stays here yet</h2>
+                <p>Be the first to add a place in this category.</p>
+                <a href="/listings/new" class="wl-btn wl-btn-primary">Host on WanderLust</a>
+            </div>
         <% } %>
+    </section>
+
+<% } else if (!allListings.length) { %>
+
+    <!-- No listings at all -->
+    <div class="empty-state">
+        <i class="fa-regular fa-compass"></i>
+        <h2>No stays yet</h2>
+        <p>Be the first to share a place with travelers.</p>
+        <a href="/listings/new" class="wl-btn wl-btn-primary">Host on WanderLust</a>
     </div>
-</section>
+
+<% } else { %>
+
+    <% if (destinations.length) { %>
+    <section class="wl-section">
+        <div class="wl-section-head">
+            <h2>Destinations for you</h2>
+            <div class="wl-arrows">
+                <button type="button" class="wl-arrow" data-dir="-1" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="wl-arrow" data-dir="1" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <div class="wl-row">
+            <% for (let d of destinations) { %>
+                <a href="/listings" class="wl-dest">
+                    <img src="<%= d.cover %>" alt="<%= d.location %>" loading="lazy">
+                    <div class="wl-dest-name"><%= d.location %></div>
+                    <div class="wl-dest-sub"><%= d.country %></div>
+                </a>
+            <% } %>
+        </div>
+    </section>
+    <% } %>
+
+    <% for (let section of popularSections) { %>
+    <section class="wl-section">
+        <div class="wl-section-head">
+            <h2>Popular homes in <%= section.country %></h2>
+            <div class="wl-arrows">
+                <button type="button" class="wl-arrow" data-dir="-1" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="wl-arrow" data-dir="1" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <div class="wl-row">
+            <% for (let listing of section.listings) { %>
+                <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
+            <% } %>
+        </div>
+    </section>
+    <% } %>
+
+    <section class="wl-section">
+        <div class="wl-section-head">
+            <h2>All stays</h2>
+        </div>
+        <div class="wl-grid">
+            <% for (let listing of allListings) { %>
+                <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
+            <% } %>
+        </div>
+    </section>
+
+<% } %>
 
 <div id="page-data" data-logged-in="<%= currUser ? 'true' : 'false' %>" hidden></div>
 

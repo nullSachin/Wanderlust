@@ -40,7 +40,7 @@
               <% if (p.filename) { %>
                 <label class="photo-remove">
                   <input type="checkbox" class="remove-box" name="listing[deleteImages][]" value="<%= p.filename %>">
-                  Remove
+                  <span class="remove-text">Remove</span>
                 </label>
               <% } %>
             </div>
@@ -61,26 +61,43 @@
       </section>
 
       <section class="form-section">
-        <h2 class="form-section-title">Location and price</h2>
-        <p class="form-section-hint">Where is it, and what does one night cost?</p>
+        <h2 class="form-section-title">Location, category and price</h2>
+        <p class="form-section-hint">Where is it, what kind of stay is it, and what does one night cost?</p>
 
-        <div class="form-row">
-          <div class="auth-field">
-            <input type="text" id="location" name="listing[location]" class="auth-input" placeholder=" " value="<%= listing.location %>" required>
-            <label for="location">Location</label>
-            <div class="invalid-feedback">Please enter a location.</div>
+        <div class="form-rows">
+          <div class="form-row-2">
+            <div class="auth-field">
+              <input type="text" id="location" name="listing[location]" class="auth-input" placeholder=" " value="<%= listing.location %>" required>
+              <label for="location">Location</label>
+              <div class="invalid-feedback">Please enter a location.</div>
+            </div>
+            <div class="auth-field">
+              <input type="text" id="country" name="listing[country]" class="auth-input" placeholder=" " value="<%= listing.country %>" required>
+              <label for="country">Country</label>
+              <div class="invalid-feedback">Please enter a country.</div>
+            </div>
           </div>
-          <div class="auth-field">
-            <input type="text" id="country" name="listing[country]" class="auth-input" placeholder=" " value="<%= listing.country %>" required>
-            <label for="country">Country</label>
-            <div class="invalid-feedback">Please enter a country.</div>
-          </div>
-          <div class="auth-field">
-            <input type="number" id="price" name="listing[price]" class="auth-input" placeholder=" " min="0" value="<%= listing.price %>" required>
-            <label for="price">Price</label>
-            <div class="invalid-feedback">Please enter a price.</div>
+
+          <div class="form-row-2">
+            <div class="auth-field auth-field-select">
+              <select id="category" name="listing[category]" class="auth-input" required>
+                <option value="" disabled <%= listing.category ? "" : "selected" %>>Choose a category</option>
+                <% categories.forEach(function (c) { %>
+                  <option value="<%= c.slug %>" <%= listing.category === c.slug ? "selected" : "" %>><%= c.name %></option>
+                <% }) %>
+              </select>
+              <label for="category">Category</label>
+              <div class="invalid-feedback">Please choose a category.</div>
+            </div>
+            <div class="auth-field">
+              <input type="number" id="price" name="listing[price]" class="auth-input" placeholder=" " min="0" value="<%= listing.price %>" required>
+              <label for="price">Price</label>
+              <div class="invalid-feedback">Please enter a price.</div>
+            </div>
           </div>
         </div>
+
+        <p class="field-hint">Pick the category that fits best. Trending is added automatically for popular stays.</p>
       </section>
 
       <div class="form-actions">
@@ -143,7 +160,9 @@
   input.addEventListener("change", refresh);
   removeBoxes.forEach((box) => {
     box.addEventListener("change", () => {
-      box.closest(".photo-tile").classList.toggle("removed", box.checked);
+      const tile = box.closest(".photo-tile");
+      tile.classList.toggle("removed", box.checked);
+      tile.querySelector(".remove-text").textContent = box.checked ? "Will be removed" : "Remove";
       refresh();
     });
   });

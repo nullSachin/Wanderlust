@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./review.js");
+const { storableSlugs } = require("../utils/categories.js");
 
 const imageSchema = new Schema(
   {
@@ -16,12 +17,16 @@ const listingSchema = new Schema({
     required: true,
   },
   description: String,
+  category: {
+    type: String,
+    enum: storableSlugs,
+  },
   // Old single image: kept so existing listings still load
   image: {
     url: String,
     filename: String,
   },
-  // New: 1 to 5 images
+  // 1 to 5 images
   images: [imageSchema],
   price: Number,
   location: String,

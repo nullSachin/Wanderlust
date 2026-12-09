@@ -1,9 +1,18 @@
 const Joi = require('joi');
+const { storableSlugs } = require("./utils/categories.js");
 
 module.exports.listingSchema = listingSchema = Joi.object({
     listing : Joi.object({
         title: Joi.string().required(),
         description: Joi.string().required(),
+        category: Joi.string()
+            .valid(...storableSlugs)
+            .required()
+            .messages({
+                "any.only": "Please choose a category.",
+                "string.empty": "Please choose a category.",
+                "any.required": "Please choose a category.",
+            }),
         location: Joi.string().required(),
         country: Joi.string().required(),
         price: Joi.number().required().min(0),

@@ -2291,3 +2291,75 @@ body {
 [data-theme="dark"] .contact-hint {
     color: var(--d-muted);
 }
+
+/* ===== Category: homepage icons (links) ===== */
+a.filter {
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 6px;
+}
+a.filter:hover {
+    color: inherit;
+}
+a.filter.active {
+    opacity: 1;
+    border-bottom-color: #222;
+}
+.wl-count {
+    font-weight: 500;
+    font-size: 1rem;
+    color: #717171;
+}
+
+/* ===== Category: dropdown and two-column rows in the forms ===== */
+.auth-field-select .auth-input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23717171' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+.auth-field-select label {
+    top: 8px;
+    font-size: 0.7rem;
+}
+.form-rows {
+    display: grid;
+    gap: 14px;
+}
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.form-row-2 .auth-field {
+    margin-bottom: 0;
+}
+.field-hint {
+    font-size: 0.8rem;
+    color: #717171;
+    margin: 12px 0 0;
+}
+@media (max-width: 576px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Remove state on the edit page */
+.photo-tile.removed .photo-remove {
+    background: #c4262e;
+    color: #fff;
+}
+
+/* Dark mode */
+[data-theme="dark"] a.filter.active {
+    border-bottom-color: var(--d-text);
+}
+[data-theme="dark"] .wl-count,
+[data-theme="dark"] .field-hint {
+    color: var(--d-muted);
+}

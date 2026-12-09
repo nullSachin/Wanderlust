@@ -2,6 +2,7 @@ const Listing = require("../models/listing");
 const User = require("../models/user.js");
 const cloudinary = require("cloudinary").v2;
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const { categories, storable, findBySlug } = require("../utils/categories.js");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({accessToken: mapToken});
 
@@ -18,8 +19,27 @@ const removeFromCloudinary = async (images) => {
     );
 };
 
+// Trending = the listings with the most hearts plus reviews
+const getTrending = async () => {
+    const hearts = await User.aggregate([
+        { $unwind: "$favourites" },
+        { $group: { _id: "$favourites", count: { $sum: 1 } } },
+    ]);
+    const heartMap = new Map(hearts.map((h) => [h._id.toString(), h.count]));
+
+    const all = await Listing.find({}).sort({ _id: -1 });
+    return all
+        .map((l) => ({
+            listing: l,
+            score: (heartMap.get(l._id.toString()) || 0) + l.reviews.length,
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 12)
+        .map((x) => x.listing);
+};
+
 module.exports.index = async (req, res) => {
-    const allListings = await Listing.find({});
+    const active = findBySlug(req.query.category);
 
     // Listings the logged-in user has favourited
     let favouriteIds = [];
@@ -27,6 +47,25 @@ module.exports.index = async (req, res) => {
         const user = await User.findById(req.user._id).select("favourites");
         favouriteIds = user.favourites.map((id) => id.toString());
     }
+
+    // A category is chosen: show only its listings
+    if (active) {
+        const filtered = active.slug === "trending"
+            ? await getTrending()
+            : await Listing.find({ category: active.slug }).sort({ _id: -1 });
+
+        return res.render("listings/index", {
+            categories,
+            active,
+            filtered,
+            allListings: [],
+            destinations: [],
+            popularSections: [],
+            favouriteIds,
+        });
+    }
+
+    const allListings = await Listing.find({}).sort({ _id: -1 });
 
     // "Destinations for you": one card per distinct location
     const seen = new Set();
@@ -50,6 +89,9 @@ module.exports.index = async (req, res) => {
         .map(([country, listings]) => ({ country, listings: listings.slice(0, 12) }));
 
     res.render("listings/index", {
+        categories,
+        active: null,
+        filtered: null,
         allListings,
         destinations: destinations.slice(0, 12),
         popularSections,
@@ -74,7 +116,7 @@ module.exports.toggleFavourite = async (req, res) => {
 };
 
 module.exports.renderNewForm = (req, res) => {
-    res.render("listings/new.ejs");
+    res.render("listings/new.ejs", { categories: storable });
 };
 
 module.exports.showListing = async (req, res) => {
@@ -131,7 +173,7 @@ module.exports.renderEditForm = async (req, res) => {
         req.flash("error", "Listing you requested for does not exist!");
         return res.redirect("/listings");
     }
-    res.render("listings/edit.ejs", { listing });
+    res.render("listings/edit.ejs", { listing, categories: storable });
 };
 
 module.exports.updateListing = async (req, res) => {
