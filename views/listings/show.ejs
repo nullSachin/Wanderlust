@@ -50,9 +50,9 @@
         <section class="show-box show-details">
             <div class="show-owner-row">
                 <div class="show-owner">
-                    <span class="show-avatar"><%= listing.owner.username.charAt(0).toUpperCase() %></span>
+                    <%- include("../includes/avatar", { user: listing.owner, cls: "show-avatar" }) %>
                     <div>
-                        <div class="show-owner-name">Owned by <i><%= listing.owner.username %></i></div>
+                        <div class="show-owner-name">Owned by <i><%= listing.owner.displayName %></i></div>
                         <div class="show-sub"><%= listing.location %>, <%= listing.country %></div>
                     </div>
                 </div>
@@ -117,8 +117,13 @@
                     <% for(const review of listing.reviews) { %>
                         <div class="review-card">
                             <div class="review-top">
-                                <span class="show-avatar show-avatar-sm"><%= review.author ? review.author.username.charAt(0).toUpperCase() : "?" %></span>
-                                <div class="review-name">@<%= review.author ? review.author.username : "unknown" %></div>
+                                <%- include("../includes/avatar", { user: review.author, cls: "show-avatar show-avatar-sm" }) %>
+                                <div class="review-name">
+                                    <%= review.author ? review.author.displayName : "unknown" %>
+                                    <% if (review.author && review.author.displayName !== review.author.username) { %>
+                                        <span class="review-handle">@<%= review.author.username %></span>
+                                    <% } %>
+                                </div>
                             </div>
 
                             <p class="starability-result" data-rating="<%= review.rating %>"></p>

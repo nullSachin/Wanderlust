@@ -179,6 +179,9 @@ module.exports.renderLoginForm = (req, res) => {
 
 module.exports.login = async (req, res) => {
     req.flash("success", "Welcome back to Wanderlust!");
+    if (!req.user.isVerified) {
+        req.flash("error", "Your email is not verified yet. Verify it from Edit profile to host places and leave reviews.");
+    }
     let redirectUrl = res.locals.redirectUrl || "/listings";
     res.redirect(redirectUrl);
 };

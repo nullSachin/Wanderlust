@@ -1,11 +1,34 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
 const wrapAsync = require("../utils/wrapAsync.js");
+const ExpressError = require("../utils/ExpressError.js");
 const passport = require("passport");
 const { saveRedirectUrl, isLoggedIn } = require("../middleware.js");
+const { avatarStorage } = require("../cloudConfig.js");
 
 const userController = require("../controllers/users.js");
 const accountController = require("../controllers/account.js");
+
+// Profile photo upload: one image, JPG, PNG or WebP, 5 MB at most
+const avatarUpload = multer({
+    storage: avatarStorage,
+    limits: { files: 1, fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) return cb(null, true);
+        cb(new ExpressError(400, "Profile photos must be JPG, PNG or WebP."));
+    },
+});
+
+const uploadAvatar = (req, res, next) => {
+    avatarUpload.single("avatar")(req, res, (err) => {
+        if (!err) return next();
+        let message = err.message || "Photo upload failed.";
+        if (err.code === "LIMIT_FILE_SIZE") message = "Your photo must be 5 MB or smaller.";
+        req.flash("error", message);
+        res.redirect("/profile");
+    });
+};
 
 router
     .route("/signup")
@@ -47,5 +70,14 @@ router
 // My listings and Favourites (login required)
 router.get("/mylistings", isLoggedIn, wrapAsync(accountController.myListings));
 router.get("/favourites", isLoggedIn, wrapAsync(accountController.favourites));
+
+// Edit profile (login required)
+router
+    .route("/profile")
+        .get(isLoggedIn, wrapAsync(accountController.renderProfile))
+        .put(isLoggedIn, uploadAvatar, wrapAsync(accountController.updateProfile))
+        .delete(isLoggedIn, wrapAsync(accountController.deleteAccount));
+
+router.post("/profile/verify-email", isLoggedIn, wrapAsync(accountController.sendVerification));
 
 module.exports = router;

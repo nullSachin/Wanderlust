@@ -10,6 +10,12 @@ const userSchema = new Schema({
         lowercase: true,
         trim: true,
     },
+    firstName: { type: String, trim: true, maxlength: 40 },
+    lastName: { type: String, trim: true, maxlength: 40 },
+    avatar: {
+        url: String,
+        filename: String,
+    },
     isVerified: {
         type: Boolean,
         default: false,
@@ -26,6 +32,12 @@ const userSchema = new Schema({
             ref: "Listing",
         },
     ],
+});
+
+// The name shown on the site: full name if set, otherwise the username
+userSchema.virtual("displayName").get(function () {
+    const full = [this.firstName, this.lastName].filter(Boolean).join(" ").trim();
+    return full || this.username;
 });
 
 userSchema.plugin(passportLocalMongoose);

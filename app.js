@@ -80,7 +80,7 @@ app.use((req, res, next) => {
 
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new LocalStrategy({ passReqToCallback: true }, async (req, identifier, password, done) => {
+passport.use(new LocalStrategy(async (identifier, password, done) => {
     try {
         const id = identifier.trim();
         const user = await User.findOne({
@@ -93,13 +93,6 @@ passport.use(new LocalStrategy({ passReqToCallback: true }, async (req, identifi
         const result = await user.authenticate(password);
         if (!result.user) return done(null, false, { message: failMessage });
 
-        if (!user.isVerified) {
-            // Tells the login page to show the "Resend it" link this one time
-            req.flash("needsVerification", "1");
-            return done(null, false, {
-                message: "Please verify your email before logging in. Check your inbox and spam folder.",
-            });
-        }
         return done(null, user);
     } catch (err) {
         return done(err);

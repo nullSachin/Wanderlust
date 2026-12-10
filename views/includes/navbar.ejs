@@ -54,7 +54,11 @@
       <div class="dropdown">
         <button class="user-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">
           <% if(currUser){ %>
-            <span class="user-avatar-circle"><%= currUser.username.charAt(0).toUpperCase() %></span>
+            <% if (currUser.avatar && currUser.avatar.url) { %>
+              <img class="user-avatar-circle user-avatar-img" src="<%= currUser.avatar.url %>" alt="Your profile photo">
+            <% } else { %>
+              <span class="user-avatar-circle"><%= currUser.username.charAt(0).toUpperCase() %></span>
+            <% } %>
           <% } else { %>
             <span class="user-avatar-circle menu-circle"><i class="fa-solid fa-bars"></i></span>
           <% } %>

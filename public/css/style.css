@@ -2733,3 +2733,243 @@ a.filter.active {
     color: var(--d-link);
     border-color: var(--d-link);
 }
+
+/* ===== Edit profile ===== */
+.avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.avatar-lg {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #fe424d;
+    color: #fff;
+    font-size: 2.4rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex: 0 0 auto;
+}
+.avatar-lg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.avatar-lg [hidden] {
+    display: none;
+}
+.avatar-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.upload-btn {
+    position: relative;
+    cursor: pointer;
+}
+.upload-btn input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.upload-btn:focus-within {
+    outline: 2px solid #222;
+    outline-offset: 2px;
+}
+.link-danger {
+    border: none;
+    background: none;
+    color: #c4262e;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 6px;
+}
+.link-danger[hidden] {
+    display: none;
+}
+.avatar-actions .field-hint {
+    margin-top: 8px;
+}
+
+.auth-field-readonly .auth-input {
+    background: #f7f7f7;
+    color: #555;
+    padding-right: 130px;
+    cursor: default;
+}
+.field-lock {
+    position: absolute;
+    right: 16px;
+    top: 20px;
+    color: #717171;
+    font-size: 0.85rem;
+}
+.verify-badge {
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+.verify-badge.is-ok {
+    background: #e8f5ec;
+    color: #166a2e;
+}
+.verify-badge.is-warn {
+    background: #fff3cd;
+    color: #5c4a00;
+}
+.verify-banner {
+    background: #fff8e6;
+    border: 1px solid #f3dfa6;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.verify-banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #5c4a00;
+}
+.verify-btn {
+    width: auto;
+    height: 44px;
+    margin: 0;
+    padding: 0 20px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.danger-zone {
+    border-top: 1px solid #eee;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+}
+.wl-btn-danger-solid {
+    background: #c4262e;
+    border-color: #c4262e;
+    color: #fff;
+}
+.wl-btn-danger-solid:hover {
+    background: #a81e25;
+    border-color: #a81e25;
+    color: #fff;
+}
+
+.wl-dialog {
+    border: none;
+    border-radius: 18px;
+    padding: 28px;
+    width: calc(100% - 32px);
+    max-width: 460px;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+.wl-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+.dialog-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+.dialog-text {
+    font-size: 0.9rem;
+    color: #555;
+    margin: 0 0 8px;
+}
+.dialog-list {
+    font-size: 0.9rem;
+    color: #444;
+    margin: 0 0 16px;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 4px;
+}
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+/* Photos in the menu button, on listings and next to reviews */
+.user-avatar-img,
+.avatar-photo {
+    object-fit: cover;
+    display: block;
+}
+.review-handle {
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: #717171;
+    margin-left: 4px;
+}
+
+@media (max-width: 576px) {
+    .avatar-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .verify-banner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Dark mode */
+[data-theme="dark"] .auth-field-readonly .auth-input {
+    background: var(--d-bg);
+    color: var(--d-muted);
+}
+[data-theme="dark"] .field-lock,
+[data-theme="dark"] .review-handle {
+    color: var(--d-muted);
+}
+[data-theme="dark"] .verify-badge.is-ok {
+    background: #17301f;
+    color: var(--d-success);
+}
+[data-theme="dark"] .verify-badge.is-warn {
+    background: #3a2f0f;
+    color: #f1d27a;
+}
+[data-theme="dark"] .verify-banner {
+    background: #2a2412;
+    border-color: #5a4a1a;
+}
+[data-theme="dark"] .verify-banner p {
+    color: #f1d27a;
+}
+[data-theme="dark"] .danger-zone {
+    border-color: var(--d-border);
+}
+[data-theme="dark"] .link-danger {
+    color: var(--d-danger);
+}
+[data-theme="dark"] .wl-dialog {
+    background: var(--d-surface);
+    color: var(--d-text);
+}
+[data-theme="dark"] .dialog-text,
+[data-theme="dark"] .dialog-list {
+    color: #c9c9cf;
+}

@@ -58,3 +58,18 @@ module.exports.signupSchema = Joi.object({
             "any.required": "Password is required.",
         }),
 });
+
+const nameField = Joi.string()
+    .trim()
+    .allow("")
+    .max(40)
+    .pattern(/^[\p{L}][\p{L}\s'’.-]*$/u)
+    .messages({
+        "string.pattern.base": "Names can use letters, spaces, hyphens and apostrophes only.",
+        "string.max": "Names can be up to 40 characters.",
+    });
+
+module.exports.profileSchema = Joi.object({
+    firstName: nameField,
+    lastName: nameField,
+});

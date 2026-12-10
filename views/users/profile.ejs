@@ -1,0 +1,172 @@
+<% layout("/layouts/boilerplate") %>
+<% const hasAvatar = Boolean(profileUser.avatar && profileUser.avatar.url); %>
+
+<div class="form-wrapper">
+  <div class="form-card">
+
+    <div class="auth-header">
+      <i class="fa-regular fa-compass"></i>
+      <h1 class="auth-title">Edit profile</h1>
+      <p class="auth-subtitle">Update how you appear on WanderLust.</p>
+    </div>
+
+    <form action="/profile?_method=PUT" method="POST" enctype="multipart/form-data" novalidate>
+      <input type="hidden" name="removeAvatar" id="removeAvatar" value="0">
+
+      <section class="form-section">
+        <h2 class="form-section-title">Profile photo</h2>
+        <p class="form-section-hint">This photo shows in the menu, on your listings and next to your reviews.</p>
+
+        <div class="avatar-row">
+          <div class="avatar-lg">
+            <img id="avatar-img" alt="Your profile photo" <% if (hasAvatar) { %>src="<%= profileUser.avatar.url %>"<% } else { %>hidden<% } %>>
+            <span id="avatar-initial" <%= hasAvatar ? "hidden" : "" %>><%= profileUser.username.charAt(0).toUpperCase() %></span>
+          </div>
+          <div class="avatar-actions">
+            <div class="avatar-buttons">
+              <label class="wl-btn upload-btn" for="avatar">
+                Upload <%= hasAvatar ? "new " : "" %>photo
+                <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp">
+              </label>
+              <button type="button" class="link-danger" id="remove-avatar" <%= hasAvatar ? "" : "hidden" %>>Remove photo</button>
+            </div>
+            <p class="field-hint" id="avatar-note">JPG, PNG or WebP, up to 5 MB. A square photo works best.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section-title">Your name</h2>
+        <p class="form-section-hint">Shown on your profile, your listings and your reviews. Both fields are optional.</p>
+
+        <div class="form-row-2">
+          <div class="auth-field">
+            <input type="text" id="firstName" name="firstName" class="auth-input" placeholder=" " maxlength="40" autocomplete="given-name" value="<%= profileUser.firstName || '' %>">
+            <label for="firstName">First name</label>
+          </div>
+          <div class="auth-field">
+            <input type="text" id="lastName" name="lastName" class="auth-input" placeholder=" " maxlength="40" autocomplete="family-name" value="<%= profileUser.lastName || '' %>">
+            <label for="lastName">Last name</label>
+          </div>
+        </div>
+
+        <div class="auth-field auth-field-readonly">
+          <input type="text" id="username" class="auth-input" placeholder=" " value="<%= profileUser.username %>" readonly>
+          <label for="username">Username</label>
+          <i class="fa-solid fa-lock field-lock"></i>
+        </div>
+        <p class="field-hint">Your username is how you log in, so it cannot be changed.</p>
+      </section>
+
+      <section class="form-section">
+        <h2 class="form-section-title">Email</h2>
+        <p class="form-section-hint">We use it for account messages and password resets.</p>
+
+        <div class="auth-field auth-field-readonly">
+          <input type="text" id="email" class="auth-input" placeholder=" " value="<%= profileUser.email %>" readonly>
+          <label for="email">Email address</label>
+          <% if (profileUser.isVerified) { %>
+            <span class="verify-badge is-ok"><i class="fa-solid fa-circle-check"></i> Verified</span>
+          <% } else { %>
+            <span class="verify-badge is-warn">Not verified</span>
+          <% } %>
+        </div>
+
+        <% if (!profileUser.isVerified) { %>
+          <div class="verify-banner">
+            <p>Verify your email to host places and leave reviews. We will send you a link.</p>
+            <button type="submit" form="verify-form" class="auth-submit verify-btn">Send verification email</button>
+          </div>
+        <% } %>
+      </section>
+
+      <div class="form-actions">
+        <a href="/listings" class="btn-cancel">Cancel</a>
+        <button type="submit" class="auth-submit">Save changes</button>
+      </div>
+    </form>
+
+    <!-- Used by the "Send verification email" button above -->
+    <form id="verify-form" method="POST" action="/profile/verify-email"></form>
+
+    <section class="danger-zone">
+      <h2 class="form-section-title">Delete account</h2>
+      <p class="form-section-hint">Permanently delete your account and everything that belongs to it. This cannot be undone.</p>
+      <button type="button" class="wl-btn wl-btn-danger" id="open-delete">Delete my account</button>
+    </section>
+
+  </div>
+</div>
+
+<dialog id="delete-dialog" class="wl-dialog">
+  <form method="POST" action="/profile?_method=DELETE">
+    <h2 class="dialog-title">Delete your account?</h2>
+    <p class="dialog-text">This will permanently delete:</p>
+    <ul class="dialog-list">
+      <li>Your profile and photo</li>
+      <li>Your <%= listingCount %> listing<%= listingCount === 1 ? "" : "s" %>, with their photos and reviews</li>
+      <li>The reviews you wrote</li>
+      <li>Your favourites</li>
+    </ul>
+
+    <p class="dialog-text">To confirm, type your username: <b><%= profileUser.username %></b></p>
+    <div class="auth-field">
+      <input type="text" id="confirmUsername" name="confirmUsername" class="auth-input" placeholder=" " autocomplete="off" required>
+      <label for="confirmUsername">Your username</label>
+    </div>
+
+    <% if (hasPassword) { %>
+      <div class="auth-field">
+        <input type="password" id="deletePassword" name="password" class="auth-input" placeholder=" " autocomplete="current-password" required>
+        <label for="deletePassword">Password</label>
+      </div>
+    <% } %>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-cancel" id="close-delete">Cancel</button>
+      <button type="submit" class="wl-btn wl-btn-danger-solid">Delete my account</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const fileInput = document.getElementById("avatar");
+  const img = document.getElementById("avatar-img");
+  const initial = document.getElementById("avatar-initial");
+  const removeBtn = document.getElementById("remove-avatar");
+  const removeFlag = document.getElementById("removeAvatar");
+  const note = document.getElementById("avatar-note");
+  const hadPhoto = !removeBtn.hidden;
+  const defaultNote = note.textContent;
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    if (file.size > MAX_BYTES) {
+      fileInput.value = "";
+      note.textContent = "That photo is larger than 5 MB. Please choose a smaller one.";
+      return;
+    }
+    note.textContent = defaultNote;
+    img.src = URL.createObjectURL(file);
+    img.hidden = false;
+    initial.hidden = true;
+    removeFlag.value = "0";
+    removeBtn.hidden = false;
+  });
+
+  removeBtn.addEventListener("click", () => {
+    fileInput.value = "";
+    removeFlag.value = hadPhoto ? "1" : "0";
+    img.hidden = true;
+    initial.hidden = false;
+    removeBtn.hidden = true;
+    note.textContent = defaultNote;
+  });
+
+  const dialog = document.getElementById("delete-dialog");
+  document.getElementById("open-delete").addEventListener("click", () => dialog.showModal());
+  document.getElementById("close-delete").addEventListener("click", () => dialog.close());
+</script>

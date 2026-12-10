@@ -60,3 +60,12 @@ module.exports.isReviewAuthor = async (req, res, next) => {
     }
     next();
 }
+
+// Hosting and reviewing need a verified email. Use it after isLoggedIn.
+module.exports.isVerifiedUser = (req, res, next) => {
+    if (!req.user.isVerified) {
+        req.flash("error", "Please verify your email first. You can do it from Edit profile.");
+        return res.redirect("/profile");
+    }
+    next();
+};

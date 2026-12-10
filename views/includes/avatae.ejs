@@ -1,0 +1,6 @@
+<% const person = locals.user; const klass = locals.cls || ""; %>
+<% if (person && person.avatar && person.avatar.url) { %>
+  <img src="<%= person.avatar.url %>" alt="" class="<%= klass %> avatar-photo">
+<% } else { %>
+  <span class="<%= klass %>"><%= person ? person.username.charAt(0).toUpperCase() : "?" %></span>
+<% } %>
