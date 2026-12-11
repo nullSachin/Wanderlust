@@ -35,7 +35,7 @@ module.exports.experiences = async (req, res) => {
             icon: c.icon,
             blurb: c.blurb,
             count: c.auto ? null : list.length,
-            cover: list.length ? list[0].cover : "",
+            cover: list.length ? list[0].card : "",
         };
     });
 

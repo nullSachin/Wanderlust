@@ -67,6 +67,19 @@ listingSchema.virtual("cover").get(function () {
   return list.length ? list[0].url : "";
 });
 
+// Smaller copies of the cover photo, made by Cloudinary when the page loads
+const resized = (url, options) => (url ? url.replace("/upload/", `/upload/${options}/`) : "");
+
+// Square card photo
+listingSchema.virtual("card").get(function () {
+  return resized(this.cover, "c_fill,w_600,h_600,q_auto,f_auto");
+});
+
+// Large photo for the details page
+listingSchema.virtual("hero").get(function () {
+  return resized(this.cover, "w_1400,q_auto,f_auto");
+});
+
 listingSchema.post("findOneAndDelete", async(listing) => {
   if(listing){
     await Review.deleteMany({_id : {$in: listing.reviews}});

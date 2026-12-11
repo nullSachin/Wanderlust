@@ -2973,3 +2973,8 @@ a.filter.active {
 [data-theme="dark"] .dialog-list {
     color: #c9c9cf;
 }
+
+/* Space between the name row and the username field on Edit profile */
+.form-section > .form-row-2 {
+    margin-bottom: 14px;
+}

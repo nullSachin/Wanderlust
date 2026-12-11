@@ -31,12 +31,12 @@
         </div>
 
         <div class="gallery">
-    <img src="<%= listing.cover %>" id="gallery-main" class="show-photo" alt="<%= listing.title %>">
+    <img src="<%= listing.hero %>" id="gallery-main" class="show-photo" alt="<%= listing.title %>">
 
     <% if (listing.photos.length > 1) { %>
         <div class="gallery-thumbs">
             <% listing.photos.forEach(function (p, i) { %>
-                <button type="button" class="gallery-thumb <%= i === 0 ? 'active' : '' %>" data-src="<%= p.url %>" aria-label="Show photo <%= i + 1 %>">
+                <button type="button" class="gallery-thumb <%= i === 0 ? 'active' : '' %>" data-src="<%= p.url.replace('/upload/', '/upload/w_1400,q_auto,f_auto/') %>" aria-label="Show photo <%= i + 1 %>">
                     <img src="<%= p.url.replace('/upload', '/upload/w_200') %>" alt="">
                 </button>
             <% }) %>
