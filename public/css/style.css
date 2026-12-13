@@ -2978,3 +2978,320 @@ a.filter.active {
 .form-section > .form-row-2 {
     margin-bottom: 14px;
 }
+
+/* =========================================================
+   WanderLust navbar: design A (normal bar)
+   ========================================================= */
+
+.wl-nav {
+  --wl-bg: #ffffff;
+  --wl-text: #222222;
+  --wl-muted: #6a6a6a;
+  --wl-line: #ebebeb;
+  --wl-red: #fe424d;
+  --wl-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--wl-bg);
+  border-bottom: 1px solid var(--wl-line);
+}
+
+[data-theme="dark"] .wl-nav {
+  --wl-bg: #18191b;
+  --wl-text: #f1f1f1;
+  --wl-muted: #a8a8a8;
+  --wl-line: #2c2d30;
+  --wl-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.wl-row {
+  width: 100%;
+  height: 80px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Logo */
+.wl-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wl-red);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wl-brand i { font-size: 1.6rem; }
+.wl-brand:hover { color: var(--wl-red); }
+
+/* Tabs (laptop and bigger) */
+.wl-tabs { display: none; }
+@media (min-width: 992px) {
+  .wl-tabs {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    gap: 28px;
+  }
+}
+.wl-tab {
+  position: relative;
+  padding: 8px 2px;
+  color: var(--wl-muted);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.wl-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--wl-red);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+.wl-tab:hover,
+.wl-tab.active { color: var(--wl-text); }
+.wl-tab:hover::after { transform: scaleX(0.6); }
+.wl-tab.active::after { transform: scaleX(1); }
+
+/* Centre search (below laptop) */
+.wl-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Right side */
+.wl-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wl-link {
+  padding: 8px 10px;
+  color: var(--wl-text);
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+.wl-link:hover {
+  color: var(--wl-text);
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.wl-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--wl-line);
+  background: transparent;
+  color: var(--wl-text);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.wl-icon-btn:hover {
+  color: var(--wl-text);
+  background: rgba(127, 127, 127, 0.12);
+}
+.wl-icon-btn:focus-visible,
+.wl-tab:focus-visible,
+.wl-link:focus-visible {
+  outline: 2px solid var(--wl-red);
+  outline-offset: 2px;
+}
+
+/* Search panel (laptop and bigger) */
+.wl-searchpanel {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translate(-50%, -8px);
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+.wl-searchpanel.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.wl-searchpanel .search-segmented {
+  background: var(--wl-bg);
+  box-shadow: var(--wl-shadow);
+}
+@media (max-width: 991.98px) {
+  .wl-searchpanel { display: none; }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+  .wl-row { padding: 0 12px; }
+}
+
+/* Respect "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  .wl-tab::after,
+  .wl-searchpanel { transition: none; }
+}
+
+/* =========================================================
+   WanderLust navbar fixes: centred tabs + dropdown in front
+   ========================================================= */
+
+/* The menu must never be clipped or scrolled inside the navbar */
+.wl-nav,
+.wl-row,
+.wl-right,
+.wl-right .dropdown {
+  overflow: visible !important;
+}
+.wl-nav .dropdown-menu {
+  z-index: 1050;
+}
+
+/* Laptop and bigger: logo | tabs (exact centre) | buttons */
+@media (min-width: 992px) {
+  .wl-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+  .wl-brand { justify-self: start; }
+  .wl-tabs { flex: none; justify-self: center; }
+  .wl-right { justify-self: end; }
+}
+
+.wl-tab::after { display: none; }
+.wl-tab.active { font-weight: 600; }
+
+/* Logged-out navbar: simple text links instead of buttons */
+.wl-nav .wl-right > .pill-btn,
+.wl-nav .wl-right > .pill-btn-primary {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--wl-text);
+}
+.wl-nav .wl-right > .pill-btn:hover,
+.wl-nav .wl-right > .pill-btn-primary:hover {
+  background: rgba(127, 127, 127, 0.12);
+  color: var(--wl-text);
+}
+/* Sign up a little bolder so it stands out */
+.wl-nav .wl-right > .pill-btn-primary { font-weight: 700; }
+
+/* Logged-out navbar: Log in as a pink button */
+.wl-nav .wl-right > .pill-btn-primary {
+  background: #fe424d;
+  color: #fff;
+  padding: 8px 18px;
+  font-weight: 600;
+}
+.wl-nav .wl-right > .pill-btn-primary:hover {
+  background: #e03b45;
+  color: #fff;
+}
+
+/* Search: only an icon in the bar. The search bar opens when it is clicked (all screens) */
+.wl-searchpanel {
+  display: flex;
+  width: min(560px, calc(100% - 24px));
+}
+.wl-searchpanel .search-segmented { max-width: none; }
+@media (max-width: 575.98px) {
+  .wl-searchpanel .search-segment { padding: 5px 10px; }
+}
+
+/* Logged-out navbar: Log in as pink text, no pill */
+.wl-nav .wl-right > .pill-btn-primary {
+  background: transparent;
+  color: #fe424d;
+  padding: 8px 10px;
+  font-weight: 700;
+}
+.wl-nav .wl-right > .pill-btn-primary:hover {
+  background: rgba(254, 66, 77, 0.1);
+  color: #fe424d;
+}
+
+/* Navbar right side: text links first, icons last */
+.wl-right > .wl-link { order: 1; }
+.wl-right > .pill-btn,
+.wl-right > .pill-btn-primary { order: 2; }
+.wl-right > .wl-icon-btn { order: 5; }
+.wl-right > .dropdown { order: 6; }
+
+/* Remove the old divider before Sign up */
+.wl-nav .wl-right > .pill-btn:not(.pill-btn-primary) { margin-left: 0; }
+.wl-nav .wl-right > .pill-btn:not(.pill-btn-primary)::before { display: none; }
+
+/* New thin divider before the first icon */
+.wl-right > #wlSearchToggle {
+  position: relative;
+  margin-left: 12px;
+}
+.wl-right > #wlSearchToggle::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--wl-line);
+}
+
+/* Navbar right side: icons first, then text links, no divider lines */
+.wl-right > .wl-icon-btn { order: 1; }
+.wl-right > .wl-link { order: 2; }
+.wl-right > .pill-btn,
+.wl-right > .pill-btn-primary { order: 3; }
+.wl-right > .dropdown { order: 4; }
+
+/* Remove every divider line */
+.wl-right > #wlSearchToggle { margin-left: 0; }
+.wl-right > #wlSearchToggle::before { display: none; }
+.wl-nav .wl-right > .pill-btn:not(.pill-btn-primary)::before { display: none; }
+.wl-nav .wl-right > .pill-btn:not(.pill-btn-primary) { margin-left: 0; }
+
+/* Show the WanderLust name on every screen size */
+.wl-brand-text { display: inline !important; }
+
+@media (max-width: 575.98px) {
+  .wl-brand { font-size: 1.1rem; gap: 6px; }
+  .wl-brand i { font-size: 1.4rem; }
+}
+
+.wl-nav .wl-brand .wl-brand-text {
+  display: inline !important;
+  white-space: nowrap;
+}

@@ -1,57 +1,47 @@
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid nav-row">
+<nav class="wl-nav" id="wlNav">
+  <div class="wl-row">
 
-    <!-- LEFT: logo + Explore -->
-    <div class="nav-left">
-      <a class="navbar-brand d-flex align-items-center mb-0" href="/listings">
-        <i class="fa-regular fa-compass"></i>
-        <span class="navbar-brand-text d-none d-md-inline">WanderLust</span>
-      </a>
-      <a class="nav-link d-none d-xl-inline" href="/listings">Explore</a>
+    <!-- LEFT: logo -->
+    <a class="wl-brand" href="/listings" aria-label="WanderLust home">
+      <i class="fa-regular fa-compass"></i>
+      <span class="wl-brand-text">WanderLust</span>
+    </a>
+
+    <!-- CENTER (laptop and bigger): tabs -->
+    <div class="wl-tabs" role="navigation" aria-label="Main">
+      <a class="wl-tab" href="/listings">Stays</a>
+      <a class="wl-tab" href="/experiences">Experiences</a>
+      <a class="wl-tab" href="/help">Help centre</a>
     </div>
 
-    <!-- CENTER: search (simple on mobile, segmented from md up) -->
-    <div class="nav-center">
-      <form class="search-mobile d-md-none" role="search">
-        <input type="search" class="search-mobile-input" placeholder="Search destinations" />
-        <button class="search-btn-round" type="submit">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-      </form>
+    <!-- RIGHT -->
+    <div class="wl-right">
 
-      <form class="search-segmented d-none d-md-flex" role="search">
-        <div class="search-segment">
-          <span class="search-segment-title">Where</span>
-          <span class="search-segment-label">Anywhere</span>
-        </div>
-        <div class="search-segment">
-          <span class="search-segment-title">When</span>
-          <span class="search-segment-label">Any week</span>
-        </div>
-        <div class="search-segment search-segment-muted">
-          <span class="search-segment-title">Who</span>
-          <span class="search-segment-label">Add guests</span>
-        </div>
-        <button class="search-btn-round" type="submit">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-      </form>
-    </div>
+      <!-- Laptop and bigger: everything is in the bar -->
+      <a class="wl-link d-none d-lg-inline" href="/listings/new">Host on WanderLust</a>
 
-    <!-- RIGHT: links, buttons and the menu -->
-    <div class="nav-right">
-      <a class="nav-link d-none d-xl-inline" href="/listings/new">Host on WanderLust</a>
+            <button type="button" class="wl-icon-btn d-inline-flex" id="wlSearchToggle"
+              aria-label="Search" aria-expanded="false" aria-controls="wlSearchPanel">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+
+      <% if(currUser){ %>
+        <a class="wl-icon-btn d-none d-lg-inline-flex" href="/favourites" aria-label="Favourites">
+          <i class="fa-regular fa-heart"></i>
+        </a>
+      <% } %>
+
+      <button type="button" class="wl-icon-btn d-none d-lg-inline-flex" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
 
       <% if(!currUser){ %>
         <a class="pill-btn d-none d-lg-inline-block" href="/signup">Sign up</a>
         <a class="pill-btn pill-btn-primary d-none d-lg-inline-block" href="/login">Log in</a>
-      <% } else { %>
-        <a class="nav-link d-none d-xl-inline" href="/experiences">Experiences</a>
-        <a class="nav-link d-none d-xl-inline" href="/help">Help Centre</a>
       <% } %>
 
-      <!-- One menu for everyone: avatar when logged in, hamburger when logged out -->
-      <div class="dropdown">
+      <!-- Menu: avatar when logged in (all sizes), hamburger when logged out (below laptop only) -->
+      <div class="dropdown <%= currUser ? '' : 'd-lg-none' %>">
         <button class="user-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">
           <% if(currUser){ %>
             <% if (currUser.avatar && currUser.avatar.url) { %>
@@ -70,47 +60,60 @@
           </li>
           <li><hr class="dropdown-divider"></li>
 
-          <!-- Dark / light mode (on every screen size) -->
-          <li>
+          <!-- Below laptop only: dark / light mode and the links that sit in the bar on laptops -->
+          <li class="d-lg-none">
             <button type="button" class="dropdown-item" data-theme-toggle>
               <i class="fa-solid fa-moon me-2"></i><span class="theme-label">Dark mode</span>
             </button>
           </li>
+          <li class="d-lg-none"><hr class="dropdown-divider"></li>
+          <li class="d-lg-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-magnifying-glass me-2"></i>Stays</a></li>
+          <li class="d-lg-none"><a class="dropdown-item" href="/listings/new"><i class="fa-regular fa-square-plus me-2"></i>Host on WanderLust</a></li>
+          <li class="d-lg-none"><a class="dropdown-item" href="/experiences"><i class="fa-solid fa-binoculars me-2"></i>Experiences</a></li>
+          <li class="d-lg-none"><a class="dropdown-item" href="/help"><i class="fa-regular fa-circle-question me-2"></i>Help centre</a></li>
 
           <% if(currUser){ %>
-            <li><hr class="dropdown-divider"></li>
-          <% } else { %>
-            <li class="d-xl-none"><hr class="dropdown-divider"></li>
-          <% } %>
-
-          <!-- These links live in the bar on big screens, so they only show here below xl -->
-          <li class="d-xl-none"><a class="dropdown-item" href="/listings"><i class="fa-solid fa-magnifying-glass me-2"></i>Explore</a></li>
-          <li class="d-xl-none"><a class="dropdown-item" href="/listings/new"><i class="fa-regular fa-square-plus me-2"></i>Host on WanderLust</a></li>
-          <% if(currUser){ %>
-            <li class="d-xl-none"><a class="dropdown-item" href="/experiences"><i class="fa-solid fa-binoculars me-2"></i>Experiences</a></li>
-            <li class="d-xl-none"><a class="dropdown-item" href="/help"><i class="fa-regular fa-circle-question me-2"></i>Help Centre</a></li>
-          <% } %>
-
-          <% if(currUser){ %>
-            <li class="d-xl-none"><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="/favourites"><i class="fa-regular fa-heart me-2"></i>Favourites</a></li>
+            <li class="d-lg-none"><hr class="dropdown-divider"></li>
+            <li class="d-lg-none"><a class="dropdown-item" href="/favourites"><i class="fa-regular fa-heart me-2"></i>Favourites</a></li>
             <li><a class="dropdown-item" href="/mylistings"><i class="fa-regular fa-rectangle-list me-2"></i>My listings</a></li>
             <li><a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2"></i>Edit profile</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log out</a></li>
           <% } else { %>
-            <li class="d-lg-none"><hr class="dropdown-divider"></li>
-            <li class="d-lg-none px-3 py-1"><a class="pill-btn" href="/signup">Sign up</a></li>
-            <li class="d-lg-none px-3 py-1"><a class="pill-btn pill-btn-primary" href="/login">Log in</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li class="px-3 py-1"><a class="pill-btn" href="/signup">Sign up</a></li>
+            <li class="px-3 py-1"><a class="pill-btn pill-btn-primary" href="/login">Log in</a></li>
           <% } %>
         </ul>
       </div>
     </div>
 
   </div>
+
+  <!-- Laptop and bigger: full search opens under the bar -->
+  <div class="wl-searchpanel" id="wlSearchPanel">
+    <form class="search-segmented d-flex" role="search">
+      <div class="search-segment">
+        <span class="search-segment-title">Where</span>
+        <span class="search-segment-label">Anywhere</span>
+      </div>
+      <div class="search-segment">
+        <span class="search-segment-title">When</span>
+        <span class="search-segment-label">Any week</span>
+      </div>
+      <div class="search-segment search-segment-muted">
+        <span class="search-segment-title">Who</span>
+        <span class="search-segment-label">Add guests</span>
+      </div>
+      <button class="search-btn-round" type="submit" aria-label="Search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </form>
+  </div>
 </nav>
 
 <script>
+  /* Theme toggle (bar button and menu item) */
   (function () {
     var root = document.documentElement;
     var toggles = document.querySelectorAll("[data-theme-toggle]");
@@ -137,5 +140,40 @@
         apply(next);
       });
     });
+  })();
+
+  /* Active tab and search panel */
+  (function () {
+    var path = window.location.pathname;
+    document.querySelectorAll(".wl-tab").forEach(function (tab) {
+      var href = tab.getAttribute("href");
+      var on = href === "/listings"
+        ? (path === "/" || (path.indexOf("/listings") === 0 && path !== "/listings/new"))
+        : path.indexOf(href) === 0;
+      if (on) {
+        tab.classList.add("active");
+        tab.setAttribute("aria-current", "page");
+      }
+    });
+
+    var btn = document.getElementById("wlSearchToggle");
+    var panel = document.getElementById("wlSearchPanel");
+    if (btn && panel) {
+      var close = function () {
+        panel.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      };
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = panel.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function (e) {
+        if (!panel.contains(e.target) && !btn.contains(e.target)) close();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") close();
+      });
+    }
   })();
 </script>
