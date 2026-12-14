@@ -1,0 +1,9 @@
+<%
+  const klass = typeof cls !== "undefined" ? cls : "";
+  const name = user ? (user.displayName || user.username || "") : "";
+%>
+<% if (user && user.avatar && user.avatar.url) { %>
+  <img class="<%= klass %> avatar-photo" src="<%= user.avatar.url %>" alt="<%= name %>">
+<% } else { %>
+  <span class="<%= klass %>"><%= name ? name.charAt(0).toUpperCase() : "?" %></span>
+<% } %>
