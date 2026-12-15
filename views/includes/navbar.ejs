@@ -92,19 +92,12 @@
 
   <!-- Laptop and bigger: full search opens under the bar -->
   <div class="wl-searchpanel" id="wlSearchPanel">
-    <form class="search-segmented d-flex" role="search">
-      <div class="search-segment">
+            <form class="search-segmented d-flex" role="search" method="GET" action="/listings/search">
+      <label class="search-segment">
         <span class="search-segment-title">Where</span>
-        <span class="search-segment-label">Anywhere</span>
-      </div>
-      <div class="search-segment">
-        <span class="search-segment-title">When</span>
-        <span class="search-segment-label">Any week</span>
-      </div>
-      <div class="search-segment search-segment-muted">
-        <span class="search-segment-title">Who</span>
-        <span class="search-segment-label">Add guests</span>
-      </div>
+        <input type="search" name="q" class="search-segment-input" placeholder="Search a place"
+               value="<%= typeof q !== 'undefined' ? q : '' %>" autocomplete="off" maxlength="80">
+      </label>
       <button class="search-btn-round" type="submit" aria-label="Search">
         <i class="fa-solid fa-magnifying-glass"></i>
       </button>
@@ -163,10 +156,14 @@
         panel.classList.remove("open");
         btn.setAttribute("aria-expanded", "false");
       };
-      btn.addEventListener("click", function (e) {
+           btn.addEventListener("click", function (e) {
         e.stopPropagation();
         var open = panel.classList.toggle("open");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+          var input = panel.querySelector("input[name='q']");
+          if (input) setTimeout(function () { input.focus(); }, 60);
+        }
       });
       document.addEventListener("click", function (e) {
         if (!panel.contains(e.target) && !btn.contains(e.target)) close();

@@ -48,6 +48,28 @@ router
         );
 
 router.get("/logout", userController.logout);
+// ---- Google and Facebook login ----
+const providerReady = (label, ...vars) => (req, res, next) => {
+    if (vars.every((v) => process.env[v])) return next();
+    req.flash("error", `${label} login is not set up yet.`);
+    res.redirect("/login");
+};
+
+router.get("/auth/google",
+    providerReady("Google", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+    passport.authenticate("google", { scope: ["profile", "email"] }));
+router.get("/auth/google/callback",
+    saveRedirectUrl,
+    passport.authenticate("google", { failureRedirect: "/login", failureFlash: true }),
+    userController.login);
+
+router.get("/auth/facebook",
+    providerReady("Facebook", "FACEBOOK_APP_ID", "FACEBOOK_APP_SECRET"),
+    passport.authenticate("facebook", { scope: ["email"] }));
+router.get("/auth/facebook/callback",
+    saveRedirectUrl,
+    passport.authenticate("facebook", { failureRedirect: "/login", failureFlash: true }),
+    userController.login);
 
 router.get("/verify-notice", userController.renderVerifyNotice);
 router.get("/verify-email/:token", wrapAsync(userController.verifyEmail));

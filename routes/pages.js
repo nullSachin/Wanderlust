@@ -11,5 +11,7 @@ router.get("/contact", pagesController.contact);
 router.get("/about", pagesController.about);
 router.get("/how-it-works", pagesController.howItWorks);
 router.get("/sitemap", pagesController.sitemap);
+router.get("/privacy", pagesController.privacy);
+router.get("/terms", pagesController.terms);
 
 module.exports = router;

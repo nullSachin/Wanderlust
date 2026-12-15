@@ -46,6 +46,8 @@ router
             validateListing,
             wrapAsync(listingController.createListing));
 
+router.get("/search", wrapAsync(listingController.search));
+
 
 // New Route
 router.get("/new", isLoggedIn, isVerifiedUser, listingController.renderNewForm);

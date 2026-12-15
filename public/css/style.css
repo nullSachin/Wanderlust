@@ -3389,3 +3389,24 @@ a.filter.active {
 /* Dark mode */
 [data-theme="dark"] .review-list { scrollbar-color: var(--d-border) transparent; }
 [data-theme="dark"] .review-list::-webkit-scrollbar-thumb { background: var(--d-border); }
+
+/* Search input inside the navbar search panel */
+.search-segment-input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  font-size: 0.75rem;
+  color: #222;
+}
+.search-segment-input::placeholder { color: #717171; }
+.wl-searchpanel .search-segment:first-child { flex: 2 1 0; }
+
+[data-theme="dark"] .search-segment-input { color: var(--d-text); }
+[data-theme="dark"] .search-segment-input::placeholder { color: var(--d-muted); }
+
+/* Search panel: single field */
+.wl-searchpanel .search-segmented { width: min(420px, calc(100vw - 32px)); }
+.wl-searchpanel .search-segment { cursor: text; }
+.wl-searchpanel .search-segment-input { font-size: 0.9rem; }

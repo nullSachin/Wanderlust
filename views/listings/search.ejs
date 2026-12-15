@@ -1,0 +1,28 @@
+<% layout("/layouts/boilerplate") %>
+
+<div id="page-data" hidden data-logged-in="<%= currUser ? 'true' : 'false' %>"></div>
+
+<div class="page-head">
+    <div>
+        <h1>Results for "<%= q %>"</h1>
+        <p><%= results.length %> <%= results.length === 1 ? "stay" : "stays" %> found</p>
+    </div>
+    <a href="/listings" class="wl-btn">All stays</a>
+</div>
+
+<% if (results.length) { %>
+    <div class="wl-grid">
+        <% for (const listing of results) { %>
+            <%- include("../includes/listing-card", { listing, favouriteIds }) %>
+        <% } %>
+    </div>
+<% } else { %>
+    <div class="empty-state">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <h2>No stays found for "<%= q %>"</h2>
+        <p>We don't have a stay in that place yet. Check the spelling, or try a nearby city, a country or a different place.</p>
+        <a href="/listings" class="wl-btn wl-btn-primary">Browse all stays</a>
+    </div>
+<% } %>
+
+<script src="/js/favourites.js"></script>

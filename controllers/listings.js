@@ -241,3 +241,25 @@ module.exports.destroyListing = async (req, res) => {
     req.flash("success", "Listing Deleted!");
     res.redirect("/listings");
 };
+
+module.exports.search = async (req, res) => {
+    const q = (req.query.q || "").replace(/,/g, " ").trim().slice(0, 80);
+    if (!q) return res.redirect("/listings");
+
+    // Every word must match the title, the location or the country
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const terms = q.split(/\s+/).filter(Boolean).slice(0, 5);
+    const conditions = terms.map((term) => {
+        const re = new RegExp(escape(term), "i");
+        return { $or: [{ title: re }, { location: re }, { country: re }] };
+    });
+    const results = await Listing.find({ $and: conditions }).sort({ _id: -1 });
+
+    let favouriteIds = [];
+    if (req.user) {
+        const user = await User.findById(req.user._id).select("favourites");
+        favouriteIds = user.favourites.map((id) => id.toString());
+    }
+
+    res.render("listings/search", { q, results, favouriteIds });
+};

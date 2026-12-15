@@ -20,6 +20,9 @@ const userSchema = new Schema({
         type: Boolean,
         default: false,
     },
+    // Set when the user signs in with Google or Facebook
+    googleId: { type: String, unique: true, sparse: true },
+    facebookId: { type: String, unique: true, sparse: true },
     verificationTokenHash: String,
     verificationExpires: Date,
     verificationSentAt: Date,

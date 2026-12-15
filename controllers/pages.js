@@ -90,3 +90,11 @@ module.exports.howItWorks = (req, res) => {
 module.exports.sitemap = (req, res) => {
     res.render("pages/sitemap", { categories });
 };
+
+module.exports.privacy = (req, res) => {
+    res.render("pages/privacy");
+};
+
+module.exports.terms = (req, res) => {
+    res.render("pages/terms");
+};
