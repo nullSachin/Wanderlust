@@ -69,3 +69,18 @@ module.exports.isVerifiedUser = (req, res, next) => {
     }
     next();
 };
+
+// An owner cannot review their own listing. Use it after isLoggedIn.
+module.exports.isNotOwner = async (req, res, next) => {
+    const { id } = req.params;
+    const listing = await Listing.findById(id);
+    if (!listing) {
+        req.flash("error", "Listing you requested for does not exist!");
+        return res.redirect("/listings");
+    }
+    if (listing.owner.equals(req.user._id)) {
+        req.flash("error", "You cannot review your own listing.");
+        return res.redirect(`/listings/${id}`);
+    }
+    next();
+};

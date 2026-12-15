@@ -23,9 +23,7 @@
             <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
                 <div class="show-actions">
                     <a href="/listings/<%= listing._id %>/edit" class="wl-btn">Edit</a>
-                    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-                        <button class="wl-btn wl-btn-danger">Delete</button>
-                    </form>
+                    <button type="button" class="wl-btn wl-btn-danger" id="openDeleteDialog">Delete</button>
                 </div>
             <% } %>
         </div>
@@ -79,7 +77,7 @@
         <div class="reviews-grid">
 
             <div>
-                <% if(currUser) { %>
+                <% if(currUser && !listing.owner._id.equals(currUser._id)) { %>
                     <h3 class="show-h3">Leave a Review</h3>
                     <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
 
@@ -106,6 +104,9 @@
 
                         <button class="auth-submit">Submit</button>
                     </form>
+                <% } else if (currUser) { %>
+                    <h3 class="show-h3">Leave a Review</h3>
+                    <p class="show-text">You can't review your own listing.</p>
                 <% } else { %>
                     <h3 class="show-h3">Leave a Review</h3>
                     <p class="show-text"><a href="/login" class="show-link">Log in</a> to share your experience.</p>
@@ -159,5 +160,29 @@
         });
     })();
 </script>
+
+<% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+<dialog class="wl-dialog" id="deleteDialog">
+    <h2 class="dialog-title">Delete this listing?</h2>
+    <p class="dialog-text">"<%= listing.title %>" will be removed together with its photos and reviews. This cannot be undone.</p>
+    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="dialog-actions">
+        <button type="button" class="wl-btn" id="cancelDelete">Cancel</button>
+        <button class="wl-btn wl-btn-danger-solid">Yes, delete</button>
+    </form>
+</dialog>
+
+<script>
+    (function () {
+        const dlg = document.getElementById("deleteDialog");
+        document.getElementById("openDeleteDialog").addEventListener("click", function () { dlg.showModal(); });
+        document.getElementById("cancelDelete").addEventListener("click", function () { dlg.close(); });
+        dlg.addEventListener("click", function (e) {
+            const r = dlg.getBoundingClientRect();
+            const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            if (outside) dlg.close();
+        });
+    })();
+</script>
+<% } %>
 
 <script src="/js/map.js"></script>
