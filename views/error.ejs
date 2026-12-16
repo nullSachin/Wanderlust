@@ -3,7 +3,7 @@
 <% const code = locals.statusCode || 500; %>
 
 <div class="error-page">
-  <i class="fa-regular fa-compass"></i>
+  <%- include("includes/logo-mark", { size: 72 }) %>
   <div class="error-code"><%= code %></div>
 
   <% if (code === 404) { %>

@@ -17,7 +17,7 @@ body {
 }
 
 .fa-compass {
-  color: #fe424d;
+  color: #ff385c;
   font-size: 2rem;
 }
 
@@ -85,7 +85,7 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #ff5a5f 0%, #fe424d 45%, #c2185b 100%);
+    background: linear-gradient(135deg, #ff5a5f 0%, #ff385c 45%, #c2185b 100%);
     color: #fff;
     font-size: 0.9rem;
     font-weight: 700;
@@ -93,12 +93,12 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(254, 66, 77, 0.35);
+    box-shadow: 0 2px 6px rgba(255, 56, 92, 0.35);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .user-avatar-btn:hover .user-avatar-circle {
     transform: scale(1.08);
-    box-shadow: 0 4px 12px rgba(254, 66, 77, 0.5);
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.5);
 }
 .menu-circle {
     background: none;
@@ -110,7 +110,7 @@ body {
 .user-avatar-btn:hover .menu-circle {
     transform: none;
     box-shadow: none;
-    color: #fe424d;
+    color: #ff385c;
 }
 
 /* Dropdown menu */
@@ -158,7 +158,7 @@ body {
     color: #222;
 }
 .pill-btn-primary {
-    background-color: #fe424d;
+    background-color: #ff385c;
     color: #fff;
     border: none;
 }
@@ -169,7 +169,7 @@ body {
 
 /* ===== Search bar ===== */
 .search-btn-round {
-    background-color: #fe424d;
+    background-color: #ff385c;
     color: #fff;
     border-radius: 50%;
     width: 34px;
@@ -489,11 +489,11 @@ body {
 
 /* ===== New / Edit listing pages ===== */
 .add-btn {
-    background-color: #fe424d !important;
+    background-color: #ff385c !important;
     border: none !important;
 }
 .edit-btn {
-    background-color: #fe424d !important;
+    background-color: #ff385c !important;
     border: none !important;
 }
 
@@ -526,7 +526,7 @@ body {
     gap: 0.5rem;
     font-weight: 700;
     font-size: 1.25rem;
-    color: #fe424d;
+    color: #ff385c;
 }
 .footer-brand .fa-compass {
     font-size: 1.6rem;
@@ -606,7 +606,7 @@ body {
     font-size: 1.3rem;
 }
 .f-info-socials a:hover {
-    color: #fe424d;
+    color: #ff385c;
     text-decoration: none;
 }
 
@@ -743,7 +743,7 @@ body {
     transition: transform 0.15s ease;
 }
 .fav-btn:hover { transform: scale(1.12); }
-.fav-btn.active { color: #fe424d; }
+.fav-btn.active { color: #ff385c; }
 
 /* Destination cards */
 /* Destination cards: same width as the home cards, so whole cards always fit */
@@ -977,7 +977,7 @@ body {
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .upload-box:hover {
-    border-color: #fe424d;
+    border-color: #ff385c;
     background: #fff7f7;
 }
 .upload-box:focus-within {
@@ -1445,7 +1445,7 @@ body {
     opacity: 1;
 }
 .gallery-thumb.active {
-    border-color: #fe424d;
+    border-color: #ff385c;
     opacity: 1;
 }
 
@@ -1632,7 +1632,7 @@ body {
 }
 [data-theme="dark"] .upload-box:hover {
     background: var(--d-border);
-    border-color: #fe424d;
+    border-color: #ff385c;
 }
 [data-theme="dark"] .upload-title {
     color: var(--d-text);
@@ -1704,7 +1704,7 @@ body {
     color: var(--d-text);
 }
 [data-theme="dark"] .f-info-socials a:hover {
-    color: #fe424d;
+    color: #ff385c;
 }
 [data-theme="dark"] .footer-bottom {
     border-color: var(--d-border);
@@ -1857,7 +1857,7 @@ body {
 }
 .empty-state i {
     font-size: 2rem;
-    color: #fe424d;
+    color: #ff385c;
     margin-bottom: 0.75rem;
 }
 .empty-state h2 {
@@ -1941,7 +1941,7 @@ body {
     gap: 8px;
 }
 .cat-title i {
-    color: #fe424d;
+    color: #ff385c;
     font-size: 0.95rem;
 }
 .cat-blurb {
@@ -2005,7 +2005,7 @@ body {
     gap: 10px;
 }
 .help-group-title i {
-    color: #fe424d;
+    color: #ff385c;
 }
 .help-item {
     border: 1px solid #e8e8e8;
@@ -2149,7 +2149,7 @@ body {
     line-height: 1.6;
 }
 .info-note i {
-    color: #fe424d;
+    color: #ff385c;
     margin-top: 3px;
 }
 .info-note p {
@@ -2744,7 +2744,7 @@ a.filter.active {
     width: 96px;
     height: 96px;
     border-radius: 50%;
-    background: #fe424d;
+    background: #ff385c;
     color: #fff;
     font-size: 2.4rem;
     font-weight: 700;
@@ -2988,7 +2988,7 @@ a.filter.active {
   --wl-text: #222222;
   --wl-muted: #6a6a6a;
   --wl-line: #ebebeb;
-  --wl-red: #fe424d;
+  --wl-red: #ff385c;
   --wl-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
 
   position: sticky;
@@ -3211,7 +3211,7 @@ a.filter.active {
 
 /* Logged-out navbar: Log in as a pink button */
 .wl-nav .wl-right > .pill-btn-primary {
-  background: #fe424d;
+  background: #ff385c;
   color: #fff;
   padding: 8px 18px;
   font-weight: 600;
@@ -3234,13 +3234,13 @@ a.filter.active {
 /* Logged-out navbar: Log in as pink text, no pill */
 .wl-nav .wl-right > .pill-btn-primary {
   background: transparent;
-  color: #fe424d;
+  color: #ff385c;
   padding: 8px 10px;
   font-weight: 700;
 }
 .wl-nav .wl-right > .pill-btn-primary:hover {
-  background: rgba(254, 66, 77, 0.1);
-  color: #fe424d;
+  background: rgba(255, 56, 92, 0.1);
+  color: #ff385c;
 }
 
 /* Navbar right side: text links first, icons last */
@@ -3410,3 +3410,13 @@ a.filter.active {
 .wl-searchpanel .search-segmented { width: min(420px, calc(100vw - 32px)); }
 .wl-searchpanel .search-segment { cursor: text; }
 .wl-searchpanel .search-segment-input { font-size: 0.9rem; }
+
+/* WanderLust logo image */
+.wl-logo-img {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+}
+.about-hero .wl-logo-img,
+.error-page .wl-logo-img { margin: 0 auto; }
