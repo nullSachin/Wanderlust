@@ -48,6 +48,7 @@ router
         );
 
 router.get("/logout", userController.logout);
+
 // ---- Google and Facebook login ----
 const providerReady = (label, ...vars) => (req, res, next) => {
     if (vars.every((v) => process.env[v])) return next();
@@ -55,21 +56,36 @@ const providerReady = (label, ...vars) => (req, res, next) => {
     res.redirect("/login");
 };
 
+// If the user was already logged in, Google or Facebook is being connected, not used to log in
+const markLinking = (req, res, next) => {
+    res.locals.linking = Boolean(req.user);
+    next();
+};
+const socialDone = (req, res) => {
+    if (res.locals.linking) {
+        req.flash("success", "Your account is now connected.");
+        return res.redirect("/profile");
+    }
+    return userController.login(req, res);
+};
+
 router.get("/auth/google",
     providerReady("Google", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
     passport.authenticate("google", { scope: ["profile", "email"] }));
 router.get("/auth/google/callback",
     saveRedirectUrl,
+    markLinking,
     passport.authenticate("google", { failureRedirect: "/login", failureFlash: true }),
-    userController.login);
+    socialDone);
 
 router.get("/auth/facebook",
     providerReady("Facebook", "FACEBOOK_APP_ID", "FACEBOOK_APP_SECRET"),
     passport.authenticate("facebook", { scope: ["email"] }));
 router.get("/auth/facebook/callback",
     saveRedirectUrl,
+    markLinking,
     passport.authenticate("facebook", { failureRedirect: "/login", failureFlash: true }),
-    userController.login);
+    socialDone);
 
 router.get("/verify-notice", userController.renderVerifyNotice);
 router.get("/verify-email/:token", wrapAsync(userController.verifyEmail));

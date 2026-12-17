@@ -20,6 +20,19 @@ const makeUsername = async (base) => {
     return candidate;
 };
 
+// A logged-in user is connecting Google or Facebook to their own account
+const connectToCurrentUser = async (req, field, providerId, label, done, extra) => {
+    const taken = await User.findOne({ [field]: providerId });
+    if (taken && !taken._id.equals(req.user._id)) {
+        return done(null, false, { message: `This ${label} account is already connected to another WanderLust account.` });
+    }
+    const me = await User.findById(req.user._id);
+    me[field] = providerId;
+    if (extra) extra(me);
+    await me.save();
+    return done(null, me);
+};
+
 module.exports = function setupSocialLogin(passport) {
     const base = process.env.BASE_URL;
 
@@ -31,9 +44,19 @@ module.exports = function setupSocialLogin(passport) {
                 clientSecret: process.env.GOOGLE_CLIENT_SECRET,
                 callbackURL: `${base}/auth/google/callback`,
                 state: true,
+                passReqToCallback: true,
             },
-            async (accessToken, refreshToken, profile, done) => {
+            async (req, accessToken, refreshToken, profile, done) => {
                 try {
+                    // Already logged in: connect Google to this account
+                    if (req.user) {
+                        return await connectToCurrentUser(req, "googleId", profile.id, "Google", done, (me) => {
+                            const entry = (profile.emails && profile.emails[0]) || {};
+                            const sameEmail = (entry.value || "").toLowerCase() === me.email;
+                            if (sameEmail && (entry.verified === true || entry.verified === "true")) me.isVerified = true;
+                        });
+                    }
+
                     let user = await User.findOne({ googleId: profile.id });
                     if (user) return done(null, user);
 
@@ -80,9 +103,15 @@ module.exports = function setupSocialLogin(passport) {
                 callbackURL: `${base}/auth/facebook/callback`,
                 profileFields: ["id", "displayName", "name", "emails"],
                 state: true,
+                passReqToCallback: true,
             },
-            async (accessToken, refreshToken, profile, done) => {
+            async (req, accessToken, refreshToken, profile, done) => {
                 try {
+                    // Already logged in: connect Facebook to this account
+                    if (req.user) {
+                        return await connectToCurrentUser(req, "facebookId", profile.id, "Facebook", done);
+                    }
+
                     let user = await User.findOne({ facebookId: profile.id });
                     if (user) return done(null, user);
 
@@ -91,9 +120,9 @@ module.exports = function setupSocialLogin(passport) {
                         return done(null, false, { message: "Facebook did not share an email address. Please use another way to sign in." });
                     }
 
-                    // Never merge by email: a Facebook email is not always verified
+                    // Never merge by email here: a Facebook email is not always verified
                     if (await User.findOne({ email })) {
-                        return done(null, false, { message: "An account with this email already exists. Please log in with your username or email and password." });
+                        return done(null, false, { message: "An account with this email already exists. Log in the way you signed up (password or Google), then connect Facebook from Edit profile." });
                     }
 
                     const name = profile.name || {};

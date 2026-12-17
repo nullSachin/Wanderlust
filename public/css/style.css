@@ -3484,3 +3484,19 @@ a.filter.active {
 [data-theme="dark"] .home-intro h2 { color: var(--d-text); }
 [data-theme="dark"] .home-intro p { color: var(--d-muted); }
 [data-theme="dark"] .home-intro a { color: var(--d-link); }
+
+/* Connected accounts (Edit profile) */
+.connected-list { display: grid; gap: 10px; }
+.connected-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  font-weight: 500;
+  color: #222;
+}
+.connected-ok { color: #1a7f37; font-size: 0.85rem; font-weight: 600; }
+[data-theme="dark"] .connected-row { border-color: var(--d-border); color: var(--d-text); }
+[data-theme="dark"] .connected-ok { color: var(--d-success); }

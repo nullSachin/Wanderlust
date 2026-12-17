@@ -89,6 +89,29 @@
     <!-- Used by the "Send verification email" button above -->
     <form id="verify-form" method="POST" action="/profile/verify-email"></form>
 
+    <section class="form-section">
+    <h2 class="form-section-title">Connected accounts</h2>
+    <p class="form-section-hint">Connect Google or Facebook to log in faster. Your WanderLust account stays the same.</p>
+    <div class="connected-list">
+        <div class="connected-row">
+            <span><i class="fa-brands fa-google me-2"></i>Google</span>
+            <% if (profileUser.googleId) { %>
+                <span class="connected-ok"><i class="fa-solid fa-circle-check me-1"></i>Connected</span>
+            <% } else { %>
+                <a href="/auth/google" class="wl-btn wl-btn-sm">Connect</a>
+            <% } %>
+        </div>
+        <div class="connected-row">
+            <span><i class="fa-brands fa-facebook me-2"></i>Facebook</span>
+            <% if (profileUser.facebookId) { %>
+                <span class="connected-ok"><i class="fa-solid fa-circle-check me-1"></i>Connected</span>
+            <% } else { %>
+                <a href="/auth/facebook" class="wl-btn wl-btn-sm">Connect</a>
+            <% } %>
+        </div>
+    </div>
+    </section>
+
     <section class="danger-zone">
       <h2 class="form-section-title">Delete account</h2>
       <p class="form-section-hint">Permanently delete your account and everything that belongs to it. This cannot be undone.</p>
