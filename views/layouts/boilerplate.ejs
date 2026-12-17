@@ -42,9 +42,12 @@
 <body>
     <%- include("../includes/navbar.ejs") %>
 
-    <div class="container">
+     <div class="container">
         <%- include("../includes/flash.ejs") %>
         <%- body %>
+        <% if (typeof isHome !== "undefined" && isHome && !currUser) { %>
+            <%- include("../includes/home-intro.ejs") %>
+        <% } %>
     </div>
 
     <%- include("../includes/footer.ejs") %>

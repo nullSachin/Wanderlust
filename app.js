@@ -9,6 +9,7 @@ const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
+const wrapAsync = require("./utils/wrapAsync.js");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
@@ -16,6 +17,7 @@ const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
+const listingController = require("./controllers/listings.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
@@ -62,10 +64,6 @@ const sessionOptions = {
     },
 };
 
-// app.get("/", (req, res) => {
-//     res.send("Hii, I am root");
-// });
-
 app.use(session(sessionOptions));
 app.use(flash());
 // Wait for the session to be saved before redirecting,
@@ -108,23 +106,16 @@ app.use((req, res, next) => {
     res.locals.error = req.flash("error");
     res.locals.needsVerification = req.flash("needsVerification").length > 0;
     res.locals.currUser = req.user;
+    res.locals.isHome = req.path === "/";
     next();
 });
 
-app.get("/", (req, res) => {
-    res.redirect("/listings");
-});
+// The home page shows the stays directly (no redirect), so it is public and easy to read for Google
+app.get("/", wrapAsync(listingController.index));
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 app.use("/", pagesRouter);
-
-["/mylistings", "/profile", "/favourites"].forEach((path) => {
-    app.get(path, (req, res) => {
-        req.flash("error", "This page is coming soon");
-        res.redirect(req.get("Referer") || "/listings");
-    });
-});
 
 app.use((req, res, next) => {
     next(new ExpressError(404, "Page Not Found!"));
