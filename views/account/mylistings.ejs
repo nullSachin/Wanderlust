@@ -15,7 +15,7 @@
         <%- include("../includes/listing-card", { listing: listing, favouriteIds: favouriteIds }) %>
         <div class="my-card-actions">
           <a href="/listings/<%= listing._id %>/edit" class="wl-btn wl-btn-sm">Edit</a>
-          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" onsubmit="return confirm('Delete this listing? This cannot be undone.');">
+          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" data-title="<%= listing.title %>">
             <button class="wl-btn wl-btn-danger wl-btn-sm">Delete</button>
           </form>
         </div>

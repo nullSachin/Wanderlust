@@ -1,0 +1,57 @@
+<dialog class="wl-dialog" id="confirmDialog">
+    <h2 class="dialog-title" id="confirmTitle">Are you sure?</h2>
+    <p class="dialog-text" id="confirmText"></p>
+    <div class="dialog-actions">
+        <button type="button" class="wl-btn" id="confirmCancel">Cancel</button>
+        <button type="button" class="wl-btn wl-btn-danger-solid" id="confirmYes">Yes, delete</button>
+    </div>
+</dialog>
+
+<script>
+    (function () {
+        const dlg = document.getElementById("confirmDialog");
+        if (!dlg || typeof dlg.showModal !== "function") return;
+        const title = document.getElementById("confirmTitle");
+        const text = document.getElementById("confirmText");
+        let pending = null;
+
+        // Runs before any inline onsubmit, so the browser's own popup never appears
+        document.addEventListener("submit", function (e) {
+            const form = e.target;
+            if (!form || form.closest("dialog") || form.hasAttribute("data-no-confirm")) return;
+            const action = form.getAttribute("action") || "";
+            if (!/_method=DELETE/i.test(action) || action.indexOf("/profile") > -1) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            pending = form;
+
+            if (action.indexOf("/reviews/") > -1) {
+                title.textContent = "Delete this review?";
+                text.textContent = "Your review will be removed. This cannot be undone.";
+            } else {
+                const name = form.getAttribute("data-title");
+                title.textContent = "Delete this listing?";
+                text.textContent = (name ? '"' + name + '"' : "The listing") +
+                    " will be removed together with its photos and reviews. This cannot be undone.";
+            }
+            dlg.showModal();
+        }, true);
+
+        document.getElementById("confirmCancel").addEventListener("click", function () {
+            pending = null;
+            dlg.close();
+        });
+        document.getElementById("confirmYes").addEventListener("click", function () {
+            const form = pending;
+            pending = null;
+            dlg.close();
+            if (form) HTMLFormElement.prototype.submit.call(form);
+        });
+        dlg.addEventListener("click", function (e) {
+            const r = dlg.getBoundingClientRect();
+            const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            if (outside) { pending = null; dlg.close(); }
+        });
+    })();
+</script>
