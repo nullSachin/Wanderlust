@@ -121,3 +121,17 @@ module.exports.showConfirmed = async (req, res) => {
     }
     res.render("bookings/confirmed.ejs", { booking, listing: booking.listing });
 };
+
+module.exports.myTrips = async (req, res) => {
+    const bookings = await Booking.find({ guest: req.user._id, status: "paid" })
+        .populate("listing")
+        .sort({ checkIn: 1 });
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    const upcoming = bookings.filter((b) => b.checkOut >= today);
+    const past = bookings.filter((b) => b.checkOut < today).reverse();
+
+    res.render("bookings/trips.ejs", { upcoming, past });
+};

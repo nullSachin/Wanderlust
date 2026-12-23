@@ -27,3 +27,15 @@
     .reserve-fields { grid-template-columns: 1fr; }
     .checkout-grid { grid-template-columns: 1fr; }
 }
+
+.trips-heading { font-size: 1.2rem; margin: 1.5rem 0 0.75rem; }
+.trips-list { display: grid; gap: 12px; }
+.trip-card { display: flex; align-items: center; gap: 16px; }
+.trip-card img { width: 96px; height: 84px; object-fit: cover; border-radius: 10px; }
+.trip-info { flex: 1; min-width: 0; }
+.trip-meta { font-size: 14px; text-align: right; }
+
+@media (max-width: 760px) {
+    .trip-card { flex-wrap: wrap; }
+    .trip-meta { text-align: left; width: 100%; }
+}

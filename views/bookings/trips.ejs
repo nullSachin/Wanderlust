@@ -1,0 +1,58 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/booking.css">
+
+<%
+    const fmt = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const money = (n) => "\u20B9 " + n.toLocaleString("en-IN");
+%>
+
+<div class="page-head">
+  <div>
+    <h1>My trips</h1>
+    <p><%= upcoming.length + past.length %> <%= upcoming.length + past.length === 1 ? "reservation" : "reservations" %> (demo)</p>
+  </div>
+  <a href="/listings" class="wl-btn wl-btn-primary">Find a place</a>
+</div>
+
+<% if (!upcoming.length && !past.length) { %>
+  <div class="empty-state">
+    <i class="fa-solid fa-suitcase-rolling"></i>
+    <h2>No trips yet</h2>
+    <p>When you reserve a place, it will appear here.</p>
+    <a href="/listings" class="wl-btn wl-btn-primary">Explore places</a>
+  </div>
+<% } else { %>
+
+  <% [["Upcoming", upcoming], ["Past trips", past]].forEach(function (group) { %>
+    <% if (group[1].length) { %>
+      <h2 class="trips-heading"><%= group[0] %></h2>
+      <div class="trips-list">
+        <% group[1].forEach(function (b) { %>
+          <div class="show-box trip-card">
+            <% if (b.listing) { %>
+              <img src="<%= b.listing.card %>" alt="<%= b.listing.title %>">
+              <div class="trip-info">
+                <div class="summary-title"><%= b.listing.title %></div>
+                <div class="show-sub"><%= b.listing.location %>, <%= b.listing.country %></div>
+              </div>
+            <% } else { %>
+              <div class="trip-info">
+                <div class="summary-title">This listing was removed</div>
+              </div>
+            <% } %>
+            <div class="trip-meta">
+              <div><%= fmt(b.checkIn) %> to <%= fmt(b.checkOut) %></div>
+              <div class="show-sub"><%= b.guests %> <%= b.guests === 1 ? "guest" : "guests" %>, <%= b.nights %> <%= b.nights === 1 ? "night" : "nights" %></div>
+              <div><strong><%= money(b.total) %></strong> <span class="show-sub">via <%= b.paymentMethod %></span></div>
+              <div class="show-sub">Ref: <%= b._id.toString().slice(-8).toUpperCase() %></div>
+            </div>
+            <% if (b.listing) { %>
+              <a href="/listings/<%= b.listing._id %>" class="wl-btn wl-btn-sm">View listing</a>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  <% }) %>
+
+<% } %>

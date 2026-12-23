@@ -1,3 +1,4 @@
+
 if(process.env.NODE_ENV != "production") {
     require('dotenv').config();
 }
@@ -22,6 +23,7 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const pagesRouter = require("./routes/pages.js");
+const bookingRoutes = require("./routes/booking.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -66,6 +68,7 @@ const sessionOptions = {
 
 app.use(session(sessionOptions));
 app.use(flash());
+
 // Wait for the session to be saved before redirecting,
 // so flash messages appear on the page you are sent to
 app.use((req, res, next) => {
@@ -78,6 +81,7 @@ app.use((req, res, next) => {
 
 app.use(passport.initialize());
 app.use(passport.session());
+
 passport.use(new LocalStrategy(async (identifier, password, done) => {
     try {
         const id = identifier.trim();
@@ -114,6 +118,7 @@ app.use((req, res, next) => {
 app.get("/", wrapAsync(listingController.index));
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
+app.use("/trips", bookingRoutes);
 app.use("/", userRouter);
 app.use("/", pagesRouter);
 
