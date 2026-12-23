@@ -1,0 +1,71 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/booking.css">
+
+<%
+    const fmt = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const money = (n) => "\u20B9 " + n.toLocaleString("en-IN");
+    const info = {
+        "UPI": { icon: "fa-mobile-screen", hint: "GPay, PhonePe, Paytm" },
+        "Card": { icon: "fa-credit-card", hint: "Credit or debit card" },
+        "Net banking": { icon: "fa-building-columns", hint: "All major banks" },
+        "Wallet": { icon: "fa-wallet", hint: "Paytm, Amazon Pay" }
+    };
+%>
+
+<div class="checkout-page">
+    <h1 class="checkout-title">Confirm and pay</h1>
+
+    <form method="POST" action="/listings/<%= listing._id %>/book" id="payForm" class="checkout-grid">
+        <input type="hidden" name="checkIn" value="<%= quote.checkIn %>">
+        <input type="hidden" name="checkOut" value="<%= quote.checkOut %>">
+        <input type="hidden" name="guests" value="<%= quote.guests %>">
+
+        <section class="show-box">
+            <p class="demo-note">Demo mode: this is a practice payment. No real money is charged.</p>
+            <h2 class="show-h2">Pay with</h2>
+
+            <% methods.forEach(function (m, i) { %>
+                <label class="pay-option">
+                    <input type="radio" name="paymentMethod" value="<%= m %>" <%= i === 0 ? "checked" : "" %>>
+                    <i class="fa-solid <%= info[m].icon %>"></i>
+                    <span class="pay-name"><%= m %></span>
+                    <small><%= info[m].hint %></small>
+                </label>
+            <% }) %>
+
+            <button class="wl-btn wl-btn-primary pay-button" id="payBtn">Confirm and pay <%= money(quote.total) %></button>
+            <p class="pay-secure"><i class="fa-solid fa-lock"></i> Practice checkout only</p>
+        </section>
+
+        <section class="show-box">
+            <div class="summary-listing">
+                <img src="<%= listing.card %>" alt="<%= listing.title %>">
+                <div>
+                    <div class="summary-title"><%= listing.title %></div>
+                    <div class="show-sub"><%= listing.location %>, <%= listing.country %></div>
+                </div>
+            </div>
+            <div class="reserve-row"><span>Dates</span><span><%= fmt(quote.checkIn) %> to <%= fmt(quote.checkOut) %></span></div>
+            <div class="reserve-row"><span>Guests</span><span><%= quote.guests %></span></div>
+            <div class="reserve-row"><span><%= money(quote.pricePerNight) %> x <%= quote.nights %> <%= quote.nights === 1 ? "night" : "nights" %></span><span><%= money(quote.subtotal) %></span></div>
+            <div class="reserve-row"><span>Service fee</span><span><%= money(quote.serviceFee) %></span></div>
+            <div class="reserve-row reserve-total"><span>Total</span><span><%= money(quote.total) %></span></div>
+        </section>
+    </form>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById("payForm");
+        const btn = document.getElementById("payBtn");
+        let sent = false;
+        form.addEventListener("submit", function (e) {
+            if (sent) { e.preventDefault(); return; }
+            e.preventDefault();
+            sent = true;
+            btn.disabled = true;
+            btn.textContent = "Processing...";
+            setTimeout(function () { HTMLFormElement.prototype.submit.call(form); }, 1500);
+        });
+    })();
+</script>

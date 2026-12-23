@@ -1,4 +1,5 @@
 <% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/booking.css">
 
 <div id="listing-data" hidden
      data-map-token="<%= process.env.MAP_TOKEN %>"
@@ -69,6 +70,61 @@
             <p class="show-sub"><%= listing.location %>, <%= listing.country %></p>
         </section>
     </div>
+
+    <!-- Reserve -->
+    <section class="show-box reserve-card" id="reserve">
+        <h2 class="show-h2">Reserve this place</h2>
+        <% if (currUser && !listing.owner._id.equals(currUser._id)) { %>
+            <form action="/listings/<%= listing._id %>/checkout" method="GET" id="reserveForm" data-price="<%= listing.price || 0 %>">
+                <div class="reserve-fields">
+                    <label>Check-in <input type="date" name="checkIn" id="rsIn" class="reserve-input" required></label>
+                    <label>Check-out <input type="date" name="checkOut" id="rsOut" class="reserve-input" required></label>
+                    <label>Guests <input type="number" name="guests" min="1" max="16" value="1" class="reserve-input" required></label>
+                </div>
+                <div class="reserve-summary" id="rsSummary" hidden></div>
+                <button class="wl-btn wl-btn-primary">Reserve</button>
+            </form>
+
+            <script>
+                (function () {
+                    const form = document.getElementById("reserveForm");
+                    const inEl = document.getElementById("rsIn");
+                    const outEl = document.getElementById("rsOut");
+                    const box = document.getElementById("rsSummary");
+                    const price = Number(form.dataset.price) || 0;
+                    const money = (n) => "\u20B9 " + n.toLocaleString("en-IN");
+                    const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+                    inEl.min = iso(new Date());
+
+                    function update() {
+                        if (inEl.value) {
+                            const next = new Date(inEl.value + "T00:00:00");
+                            next.setDate(next.getDate() + 1);
+                            outEl.min = iso(next);
+                            if (outEl.value && outEl.value <= inEl.value) outEl.value = "";
+                        }
+                        if (!inEl.value || !outEl.value) { box.hidden = true; return; }
+                        const nights = Math.round((new Date(outEl.value) - new Date(inEl.value)) / 86400000);
+                        if (nights < 1) { box.hidden = true; return; }
+                        const sub = price * nights;
+                        const fee = Math.round(sub * 0.1);
+                        box.hidden = false;
+                        box.innerHTML =
+                            '<div class="reserve-row"><span>' + money(price) + " x " + nights + (nights === 1 ? " night" : " nights") + "</span><span>" + money(sub) + "</span></div>" +
+                            '<div class="reserve-row"><span>Service fee</span><span>' + money(fee) + "</span></div>" +
+                            '<div class="reserve-row reserve-total"><span>Total</span><span>' + money(sub + fee) + "</span></div>";
+                    }
+                    inEl.addEventListener("change", update);
+                    outEl.addEventListener("change", update);
+                })();
+            </script>
+        <% } else if (currUser) { %>
+            <p class="show-text">This is your listing, so you cannot reserve it.</p>
+        <% } else { %>
+            <p class="show-text"><a href="/login" class="show-link">Log in</a> to reserve this place.</p>
+        <% } %>
+    </section>
 
     <!-- Reviews -->
     <section class="show-box show-reviews">

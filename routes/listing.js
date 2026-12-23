@@ -72,5 +72,11 @@ router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.renderE
 // Favourite Route (heart icon)
 router.post("/:id/favourite", isLoggedIn, wrapAsync(listingController.toggleFavourite));
 
+// Booking routes (simulated payment)
+const bookingController = require("../controllers/bookings.js");
+router.get("/:id/checkout", isLoggedIn, isVerifiedUser, wrapAsync(bookingController.renderCheckout));
+router.post("/:id/book", isLoggedIn, isVerifiedUser, wrapAsync(bookingController.createBooking));
+router.get("/:id/booked/:bookingId", isLoggedIn, wrapAsync(bookingController.showConfirmed));
+
 
 module.exports = router;
