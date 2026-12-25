@@ -3,7 +3,7 @@
 
     <!-- LEFT: logo -->
     <a class="wl-brand" href="/listings" aria-label="WanderLust home">
-          <%- include("logo-mark", { size: 36 }) %>
+      <%- include("logo-mark", { size: 36 }) %>
       <span class="wl-brand-text">WanderLust</span>
     </a>
 
@@ -20,7 +20,7 @@
       <!-- Laptop and bigger: everything is in the bar -->
       <a class="wl-link d-none d-lg-inline" href="/listings/new">Host on WanderLust</a>
 
-            <button type="button" class="wl-icon-btn d-inline-flex" id="wlSearchToggle"
+      <button type="button" class="wl-icon-btn d-inline-flex" id="wlSearchToggle"
               aria-label="Search" aria-expanded="false" aria-controls="wlSearchPanel">
         <i class="fa-solid fa-magnifying-glass"></i>
       </button>
@@ -56,7 +56,7 @@
 
         <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
           <li class="dropdown-header-brand">
-                        <%- include("logo-mark", { size: 22 }) %> WanderLust
+            <%- include("logo-mark", { size: 22 }) %> WanderLust
           </li>
           <li><hr class="dropdown-divider"></li>
 
@@ -76,6 +76,7 @@
             <li class="d-lg-none"><hr class="dropdown-divider"></li>
             <li class="d-lg-none"><a class="dropdown-item" href="/favourites"><i class="fa-regular fa-heart me-2"></i>Favourites</a></li>
             <li><a class="dropdown-item" href="/mylistings"><i class="fa-regular fa-rectangle-list me-2"></i>My listings</a></li>
+            <li><a class="dropdown-item" href="/trips"><i class="fa-regular fa-calendar-check me-2"></i>My bookings</a></li>
             <li><a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2"></i>Edit profile</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log out</a></li>
@@ -92,7 +93,7 @@
 
   <!-- Laptop and bigger: full search opens under the bar -->
   <div class="wl-searchpanel" id="wlSearchPanel">
-            <form class="search-segmented d-flex" role="search" method="GET" action="/listings/search">
+    <form class="search-segmented d-flex" role="search" method="GET" action="/listings/search">
       <label class="search-segment">
         <span class="search-segment-title">Where</span>
         <input type="search" name="q" class="search-segment-input" placeholder="Search a place"
@@ -156,7 +157,7 @@
         panel.classList.remove("open");
         btn.setAttribute("aria-expanded", "false");
       };
-           btn.addEventListener("click", function (e) {
+      btn.addEventListener("click", function (e) {
         e.stopPropagation();
         var open = panel.classList.toggle("open");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
